@@ -7,10 +7,12 @@ requires-python = ">=3.11"
 dependencies = [
     "boto3>=1.44.9",
     "duckdb>=2.0.1",
+    "findspark>=2.0.1",
     "ipykernel>=7.4.0",
     "matplotlib>=3.11.2",
     "pandas>=3.1.1",
     "polars>=2.1.0",
+    "pycountry>=26.2.16",
 ]
 
 [project.scripts]
