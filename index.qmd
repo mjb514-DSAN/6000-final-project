@@ -1,0 +1,18 @@
+---
+title: "Pricing to Market: How Colombian Exporters Respond to Exchange Rate Movements Across Destination Markets"
+author:
+  - name: Matteo Balentine
+    affiliations:
+      - name: Georgetown University
+date: last-modified
+abstract: |
+  Placeholder abstract.
+---
+
+## Introduction
+
+This is a test paragraph.
+
+{{< embed notebooks/01_ingest_eda.ipynb#fig-puzzle >}}
+
+As @fig-puzzle shows, non-commodity exports stayed flat after the peso collapse.

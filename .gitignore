@@ -4,4 +4,8 @@
 *.dta
 *.sav
 *.zip
-data/!results/*.csv
+data/
+!results/*.csv
+
+/.quarto/
+**/*.quarto_ipynb

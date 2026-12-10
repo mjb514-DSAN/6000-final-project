@@ -1,0 +1,23 @@
+project:
+  type: manuscript
+  output-dir: _manuscript
+
+manuscript:
+  article: index.qmd
+  notebooks:
+    - notebook: notebooks/01_ingest_eda.ipynb
+      title: "Notebook 1: Ingest and EDA"
+    - notebook: notebooks/02_spark_and_analysis.ipynb
+      title: "Notebook 2: Spark pipeline and analysis"
+
+execute:
+  enabled: false   
+
+format:
+  html:
+    toc: true
+    number-sections: true
+  pdf:
+    number-sections: true
+    papersize: letter
+    geometry: margin=1in
