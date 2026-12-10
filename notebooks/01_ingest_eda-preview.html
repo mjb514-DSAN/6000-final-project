@@ -1,0 +1,1629 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+    <meta charset="utf-8">
+    <meta name="generator" content="quarto-1.8.24">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+    <title>EDA</title>
+    <style>
+      code{white-space: pre-wrap;}
+      span.smallcaps{font-variant: small-caps;}
+      div.columns{display: flex; gap: min(4vw, 1.5em);}
+      div.column{flex: auto; overflow-x: auto;}
+      div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+      ul.task-list{list-style: none;}
+      ul.task-list li input[type="checkbox"] {
+        width: 0.8em;
+        margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+        vertical-align: middle;
+      }
+      /* CSS for syntax highlighting */
+      html { -webkit-text-size-adjust: 100%; }
+      pre > code.sourceCode { white-space: pre; position: relative; }
+      pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+      pre > code.sourceCode > span:empty { height: 1.2em; }
+      .sourceCode { overflow: visible; }
+      code.sourceCode > span { color: inherit; text-decoration: inherit; }
+      div.sourceCode { margin: 1em 0; }
+      pre.sourceCode { margin: 0; }
+      @media screen {
+      div.sourceCode { overflow: auto; }
+      }
+      @media print {
+      pre > code.sourceCode { white-space: pre-wrap; }
+      pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+      }
+      pre.numberSource code
+        { counter-reset: source-line 0; }
+      pre.numberSource code > span
+        { position: relative; left: -4em; counter-increment: source-line; }
+      pre.numberSource code > span > a:first-child::before
+        { content: counter(source-line);
+          position: relative; left: -1em; text-align: right; vertical-align: baseline;
+          border: none; display: inline-block;
+          -webkit-touch-callout: none; -webkit-user-select: none;
+          -khtml-user-select: none; -moz-user-select: none;
+          -ms-user-select: none; user-select: none;
+          padding: 0 4px; width: 4em;
+        }
+      pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+      div.sourceCode
+        {   }
+      @media screen {
+      pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+      }
+    </style>
+
+    <style>
+      body.hypothesis-enabled #quarto-embed-header {
+        padding-right: 36px;
+      }
+
+      #quarto-embed-header {
+        height: 3em;
+        width: 100%;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: solid 1px;
+      }
+
+      #quarto-embed-header h6 {
+        font-size: 1.1em;
+        padding-top: 0.6em;
+        margin-left: 1em;
+        margin-right: 1em;
+        font-weight: 400;
+      }
+
+      #quarto-embed-header a.quarto-back-link,
+      #quarto-embed-header a.quarto-download-embed {
+        font-size: 0.8em;
+        margin-top: 1em;
+        margin-bottom: 1em;
+        margin-left: 1em;
+        margin-right: 1em;
+      }
+
+      .quarto-back-container {
+        padding-left: 0.5em;
+        display: flex;
+      }
+
+      .headroom {
+          will-change: transform;
+          transition: transform 200ms linear;
+      }
+
+      .headroom--pinned {
+          transform: translateY(0%);
+      }
+
+      .headroom--unpinned {
+          transform: translateY(-100%);
+      }      
+    </style>
+
+    <script src="https://cdn.jsdelivr.net/npm/jquery@3.5.1/dist/jquery.min.js" integrity="sha384-ZvpUoO/+PpLXR1lu4jmpXWu80pZlYUAfxl5NsBMWOEPSjUn/6Z/hRTt8+pR6L4N2" crossorigin="anonymous"></script><script>
+    window.document.addEventListener("DOMContentLoaded", function () {
+
+      var header = window.document.querySelector("#quarto-embed-header");
+      const titleBannerEl = window.document.querySelector("body > #title-block-header");
+      if (titleBannerEl) {
+        titleBannerEl.style.paddingTop = header.clientHeight + "px";
+      }
+      const contentEl = window.document.getElementById('quarto-content');
+      for (const child of contentEl.children) {
+        child.style.paddingTop = header.clientHeight + "px";
+        child.style.marginTop = "1em";
+      }
+
+      // Use the article root if the `back` call doesn't work. This isn't perfect
+      // but should typically work
+      window.quartoBackToArticle = () => {
+        var currentUrl = window.location.href;
+        window.history.back();
+        setTimeout(() => {
+            // if location was not changed in 100 ms, then there is no history back
+            if(currentUrl === window.location.href){              
+                // redirect to site root
+                window.location.href = "../index.html";
+            }
+        }, 100);
+      }
+
+      const headroom = new window.Headroom(header, {
+        tolerance: 5,
+        onPin: function () {
+        },
+        onUnpin: function () {
+        },
+      });
+      headroom.init();
+    });
+    </script>
+
+    
+<script src="../site_libs/manuscript-notebook/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/axe/axe-check.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-dc55a5b9e770e841cd82e46aadbfb9b0.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-a74871fe4945b66d259aafc266475145.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script src="../site_libs/quarto-contrib/glightbox/glightbox.min.js"></script>
+<link href="../site_libs/quarto-contrib/glightbox/glightbox.min.css" rel="stylesheet">
+<link href="../site_libs/quarto-contrib/glightbox/lightbox.css" rel="stylesheet">
+     <script src="https://cdn.jsdelivr.net/npm/requirejs@2.3.6/require.min.js" integrity="sha384-c9c+LnTbwQ3aujuU7ULEPVvgLs+Fn6fJUvIGTsuu1ZcCf11fiEubah0ttpca4ntM sha384-6V1/AdqZRWk1KAlWbKBlGhN7VG4iE/yAZcO6NZPMF8od0vukrvr0tg4qY6NSrItx" crossorigin="anonymous"></script>
+
+<script type="application/javascript">define('jquery', [],function() {return window.jQuery;})</script>  
+      </head>
+
+  <body class="quarto-notebook quarto-light">
+    <div id="quarto-embed-header" class="headroom fixed-top bg-primary">
+      
+      <a onclick="window.quartoBackToArticle(); return false;" class="btn btn-primary quarto-back-link" href=""><i class="bi bi-caret-left"></i> Back to Article</a>
+      <h6><i class="bi bi-journal-code"></i> Notebook 1: Ingest and EDA</h6>
+
+            <a href="../notebooks/01_ingest_eda.ipynb" class="btn btn-primary quarto-download-embed" download="01_ingest_eda.ipynb">Download Notebook</a>
+          </div>
+
+     <header id="title-block-header" class="quarto-title-block default toc-left page-columns page-full">
+  <div class="quarto-title-banner page-columns page-full">
+    <div class="quarto-title column-body">
+      <h1 class="title">EDA</h1>
+          </div>
+
+    
+    <div class="quarto-title-meta-container">
+      <div class="quarto-title-meta-column-start">
+        
+        <div class="quarto-title-meta">
+
+                
+          
+                
+              </div>
+      </div>
+      <div class="quarto-title-meta-column-end quarto-other-formats-target">
+      </div>
+    </div>
+
+
+
+    <div class="quarto-other-links-text-target">
+    </div>  </div>
+</header><div id="quarto-content" class="page-columns page-rows-contents page-layout-article toc-left">
+<div id="quarto-sidebar-toc-left" class="sidebar toc-left">
+  <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#processing-data-and-writing-to-s3" id="toc-processing-data-and-writing-to-s3" class="nav-link active" data-scroll-target="#processing-data-and-writing-to-s3"><span class="header-section-number">0.1</span> Processing data and writing to S3</a></li>
+  <li><a href="#corrupted-peso-value" id="toc-corrupted-peso-value" class="nav-link" data-scroll-target="#corrupted-peso-value"><span class="header-section-number">1</span> Corrupted Peso Value</a></li>
+  </ul>
+</nav>
+</div>
+<div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
+</div>
+<main class="content quarto-banner-title-block" id="quarto-document-content">      
+
+       <div id="237729e1" class="cell markdown">
+
+</div>
+<div class="cell-container"><div class="cell-decorator"><pre>In [1]:</pre></div><div id="e7caeab6" class="cell" data-execution_count="1">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> io</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> os</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> re</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> time</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> polars <span class="im">as</span> pl</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> duckdb</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> boto3</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.dates <span class="im">as</span> mdates</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div></div>
+<div class="cell-container"><div class="cell-decorator"><pre>In [2]:</pre></div><div id="6e97ca99" class="cell" data-execution_count="2">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co"># setup</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>RAW_BUCKET <span class="op">=</span> <span class="st">"dsan6000-final"</span>         </span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>RAW_PREFIX <span class="op">=</span> <span class="st">"colombia-customs/"</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>OUT_BUCKET <span class="op">=</span> <span class="st">"dsan6000-mjb514"</span> <span class="co"># my bucket</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>OUT_PREFIX <span class="op">=</span> <span class="st">"colombia/clean"</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>RUN_INGEST <span class="op">=</span> <span class="va">False</span>   <span class="co"># set True only to rebuild the clean Parquet files from raw CSVs </span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a><span class="co"># S3 client </span></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>s3 <span class="op">=</span> boto3.client(<span class="st">"s3"</span>)</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a><span class="co"># DuckDB connected to S3, for SQL queries </span></span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>con <span class="op">=</span> duckdb.<span class="ex">connect</span>()</span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>con.execute(<span class="st">"INSTALL httpfs; LOAD httpfs;"</span>)</span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>con.execute(<span class="st">"CREATE SECRET (TYPE s3, PROVIDER credential_chain);"</span>)</span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a><span class="co"># plot styles</span></span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>plt.style.use(<span class="st">"../src/6000_final_project/project.mplstyle"</span>)</span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>os.makedirs(<span class="st">"figures"</span>, exist_ok<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>pd.set_option(<span class="st">"display.max_colwidth"</span>, <span class="va">None</span>)</span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a><span class="co"># deck colors</span></span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a>BLUE, GREEN, NAVY, MUTED, RULE, SHADE <span class="op">=</span> <span class="st">"#0277BD"</span>, <span class="st">"#558B2F"</span>, <span class="st">"#003B5C"</span>, <span class="st">"#4F6F84"</span>, <span class="st">"#C9D6DE"</span>, <span class="st">"#EAF3F8"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div></div>
+<div class="cell-container"><div class="cell-decorator"><pre>In [3]:</pre></div><div id="d6447223" class="cell" data-execution_count="3">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>rows <span class="op">=</span> []</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> y <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">2012</span>, <span class="dv">2027</span>):</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>    f <span class="op">=</span> <span class="ss">f"s3://dsan6000-final/colombia-customs/Expo_</span><span class="sc">{</span>y<span class="sc">}</span><span class="ss">/01_Enero/Enero.csv"</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">try</span>:</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>        s <span class="op">=</span> con.execute(<span class="ss">f"SELECT Delimiter, Columns FROM sniff_csv('</span><span class="sc">{</span>f<span class="sc">}</span><span class="ss">', encoding='latin-1')"</span>).fetchone()</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>        cols <span class="op">=</span> [c[<span class="st">'name'</span>] <span class="cf">for</span> c <span class="kw">in</span> s[<span class="dv">1</span>]]</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>        rows.append({<span class="st">"year"</span>: y, <span class="st">"delim"</span>: s[<span class="dv">0</span>], <span class="st">"n_cols"</span>: <span class="bu">len</span>(cols), <span class="st">"cols"</span>: <span class="st">", "</span>.join(cols)})</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">except</span> <span class="pp">Exception</span> <span class="im">as</span> e:</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>        rows.append({<span class="st">"year"</span>: y, <span class="st">"delim"</span>: <span class="va">None</span>, <span class="st">"n_cols"</span>: <span class="va">None</span>, <span class="st">"cols"</span>: <span class="bu">str</span>(e)[:<span class="dv">120</span>]})</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>fmt <span class="op">=</span> pd.DataFrame(rows)</span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>pd.set_option(<span class="st">"display.max_colwidth"</span>, <span class="va">None</span>)</span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>fmt</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="3">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">year</th>
+<th data-quarto-table-cell-role="th">delim</th>
+<th data-quarto-table-cell-role="th">n_cols</th>
+<th data-quarto-table-cell-role="th">cols</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">0</th>
+<td>2012</td>
+<td>,</td>
+<td>29.0</td>
+<td>FECH, ADUA, PAIS, COD_PAI4, COD_SAL1, COD_SAL, DPTO2, VIA, BANDERA, REGIM, MODAD, FINALID, CER_ORI1, SISESP, POSAR, DPTO1, UNID, CODUNI2, CANTI, PBK, PNK, FOBDOL, FOBPES, AGRENA, FLETES, SEGURO, OTROSG, NIT, RAZ_SIAL</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">1</th>
+<td>2013</td>
+<td>,</td>
+<td>29.0</td>
+<td>FECH, ADUA, PAIS, COD_PAI4, COD_SAL1, COD_SAL, DPTO2, VIA, BANDERA, REGIM, MODAD, FINALID, CER_ORI1, SISESP, POSAR, DPTO1, UNID, CODUNI2, CANTI, PBK, PNK, FOBDOL, FOBPES, AGRENA, FLETES, SEGURO, OTROSG, NIT, RAZ_SIAL</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">2</th>
+<td>2014</td>
+<td>,</td>
+<td>29.0</td>
+<td>FECH, ADUA, PAIS, COD_PAI4, COD_SAL1, COD_SAL, DPTO2, VIA, BANDERA, REGIM, MODAD, FINALID, CER_ORI1, SISESP, POSAR, DPTO1, UNID, CODUNI2, CANTI, PBK, PNK, FOBDOL, FOBPES, AGRENA, FLETES, SEGURO, OTROSG, NIT, RAZ_SIAL</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">3</th>
+<td>2015</td>
+<td>,</td>
+<td>29.0</td>
+<td>FECH, ADUA, PAIS, COD_PAI4, COD_SAL1, COD_SAL, DPTO2, VIA, BANDERA, REGIM, MODAD, FINALID, CER_ORI1, SISESP, POSAR, DPTO1, UNID, CODUNI2, CANTI, PBK, PNK, FOBDOL, FOBPES, AGRENA, FLETES, SEGURO, OTROSG, NIT, RAZ_SIAL</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">4</th>
+<td>2016</td>
+<td>NaN</td>
+<td>NaN</td>
+<td>Invalid Input Error: File is not latin-1 encoded</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">5</th>
+<td>2017</td>
+<td>,</td>
+<td>29.0</td>
+<td>FECH, ADUA, PAIS, COD_PAI4, COD_SAL1, COD_SAL, DPTO2, VIA, BANDERA, REGIM, MODAD, FINALID, CER_ORI1, SISESP, POSAR, DPTO1, UNID, CODUNI2, CANTI, PBK, PNK, FOBDOL, FOBPES, AGRENA, FLETES, SEGURO, OTROSG, NIT, RAZ_SIAL</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">6</th>
+<td>2018</td>
+<td>NaN</td>
+<td>NaN</td>
+<td>Invalid Input Error: File is not latin-1 encoded</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">7</th>
+<td>2019</td>
+<td>NaN</td>
+<td>NaN</td>
+<td>Invalid Input Error: File is not latin-1 encoded</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">8</th>
+<td>2020</td>
+<td>,</td>
+<td>29.0</td>
+<td>FECH, ADUA, PAIS, COD_PAI4, COD_SAL1, COD_SAL, DPTO2, VIA, BANDERA, REGIM, MODAD, FINALID, CER_ORI1, SISESP, POSAR, DPTO1, UNID, CODUNI2, CANTI, PBK, PNK, FOBDOL, FOBPES, AGRENA, FLETES, SEGURO, OTROSG, NIT, RAZ_SIAL</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">9</th>
+<td>2021</td>
+<td>,</td>
+<td>29.0</td>
+<td>FECH, ADUA, PAIS, COD_PAI4, COD_SAL1, COD_SAL, DPTO2, VIA, BANDERA, REGIM, MODAD, FINALID, CER_ORI1, SISESP, POSAR, DPTO1, UNID, CODUNI2, CANTI, PBK, PNK, FOBDOL, FOBPES, AGRENA, FLETES, SEGURO, OTROSG, NIT, RAZ_SIAL</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">10</th>
+<td>2022</td>
+<td>NaN</td>
+<td>NaN</td>
+<td>Invalid Input Error: File is not latin-1 encoded</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">11</th>
+<td>2023</td>
+<td>;</td>
+<td>27.0</td>
+<td>ï»¿FECH, ADUA, PAIS, COD_PAI4, COD_SAL1, COD_SAL, DPTO2, VIA, BANDERA, REGIM, MODAD, FINALID, CER_ORI1, SISESP, POSAR, DPTO1, UNID, CODUNI2, CANTI, PBK, PNK, FOBDOL, FOBPES, AGRENA, FLETES, SEGURO, OTROSG</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">12</th>
+<td>2024</td>
+<td>;</td>
+<td>27.0</td>
+<td>ï»¿FECH, ADUA, PAIS, COD_PAI4, COD_SAL1, COD_SAL, DPTO2, VIA, BANDERA, REGIM, MODAD, FINALID, CER_ORI1, SISESP, POSAR, DPTO1, UNID, CODUNI2, CANTI, PBK, PNK, FOBDOL, FOBPES, AGRENA, FLETES, SEGURO, OTROSG</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">13</th>
+<td>2025</td>
+<td>;</td>
+<td>27.0</td>
+<td>ï»¿FECH, ADUA, PAIS, COD_PAI4, COD_SAL1, COD_SAL, DPTO2, VIA, BANDERA, REGIM, MODAD, FINALID, CER_ORI1, SISESP, POSAR, DPTO1, UNID, CODUNI2, CANTI, PBK, PNK, FOBDOL, FOBPES, AGRENA, FLETES, SEGURO, OTROSG</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">14</th>
+<td>2026</td>
+<td>NaN</td>
+<td>NaN</td>
+<td>HTTP Error: HTTP HEAD error checking 's3://dsan6000-final/colombia-customs/Expo_2026/01_Enero/Enero.csv' (HTTP 404 Not F</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div></div>
+<div id="1781a565" class="cell markdown">
+<p>11 years of data includes exporter IDs. I can do firm level pricing to market, following the same exporter’s prices to different countries as the exchange rate moves</p>
+</div>
+<div class="cell-container"><div class="cell-decorator"><pre>In [4]:</pre></div><div id="cd515fdb" class="cell" data-execution_count="4">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Inventory every raw export CSV</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>pages <span class="op">=</span> s3.get_paginator(<span class="st">"list_objects_v2"</span>).paginate(Bucket<span class="op">=</span>RAW_BUCKET, Prefix<span class="op">=</span>RAW_PREFIX)</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>objs <span class="op">=</span> [o <span class="cf">for</span> p <span class="kw">in</span> pages <span class="cf">for</span> o <span class="kw">in</span> p.get(<span class="st">"Contents"</span>, [])</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> re.match(<span class="vs">rf"</span><span class="sc">{</span>RAW_PREFIX<span class="sc">}</span><span class="vs">Expo_</span><span class="dv">\d</span><span class="ch">{{</span><span class="op">4</span><span class="ch">}}</span><span class="vs">/</span><span class="dv">.</span><span class="op">+</span><span class="ch">\.</span><span class="vs">csv</span><span class="dv">$</span><span class="vs">"</span>, o[<span class="st">"Key"</span>])</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>        <span class="kw">and</span> <span class="st">".ipynb_checkpoints"</span> <span class="kw">not</span> <span class="kw">in</span> o[<span class="st">"Key"</span>]]  <span class="co"># skip a stray checkpoint copy in Expo_2025</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>inv <span class="op">=</span> []</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> o <span class="kw">in</span> objs:</span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>    head <span class="op">=</span> s3.get_object(Bucket<span class="op">=</span>RAW_BUCKET, Key<span class="op">=</span>o[<span class="st">"Key"</span>], Range<span class="op">=</span><span class="st">"bytes=0-4095"</span>)[<span class="st">"Body"</span>].read()</span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>    first <span class="op">=</span> head.split(<span class="st">b"</span><span class="ch">\n</span><span class="st">"</span>)[<span class="dv">0</span>].decode(<span class="st">"utf-8"</span>, <span class="st">"replace"</span>).lstrip(<span class="st">"</span><span class="ch">\ufeff</span><span class="st">"</span>).strip()</span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>    delim <span class="op">=</span> <span class="st">";"</span> <span class="cf">if</span> first.count(<span class="st">";"</span>) <span class="op">&gt;</span> first.count(<span class="st">","</span>) <span class="cf">else</span> <span class="st">","</span></span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>    cols <span class="op">=</span> [c.strip().strip(<span class="st">'"'</span>) <span class="cf">for</span> c <span class="kw">in</span> first.split(delim)]</span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>    inv.append({</span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>        <span class="st">"key"</span>: o[<span class="st">"Key"</span>],</span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>        <span class="st">"year"</span>: <span class="bu">int</span>(re.search(<span class="vs">r"Expo_</span><span class="kw">(</span><span class="dv">\d</span><span class="op">{4}</span><span class="kw">)</span><span class="vs">"</span>, o[<span class="st">"Key"</span>]).group(<span class="dv">1</span>)),</span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a>        <span class="st">"size_mb"</span>: o[<span class="st">"Size"</span>] <span class="op">/</span> <span class="fl">1e6</span>,</span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a>        <span class="st">"delim"</span>: delim,</span>
+<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a>        <span class="st">"n_cols"</span>: <span class="bu">len</span>(cols),</span>
+<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a>        <span class="st">"has_header"</span>: cols[<span class="dv">0</span>] <span class="op">==</span> <span class="st">"FECH"</span>,</span>
+<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a>        <span class="st">"has_nit"</span>: <span class="st">"NIT"</span> <span class="kw">in</span> cols,</span>
+<span id="cb4-21"><a href="#cb4-21" aria-hidden="true" tabindex="-1"></a>    })</span>
+<span id="cb4-22"><a href="#cb4-22" aria-hidden="true" tabindex="-1"></a>inv <span class="op">=</span> pd.DataFrame(inv)</span>
+<span id="cb4-23"><a href="#cb4-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-24"><a href="#cb4-24" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="bu">len</span>(inv), <span class="st">"files,"</span>, <span class="bu">round</span>(inv.size_mb.<span class="bu">sum</span>()), <span class="st">"MB total"</span>)</span>
+<span id="cb4-25"><a href="#cb4-25" aria-hidden="true" tabindex="-1"></a>inv.groupby([<span class="st">"year"</span>, <span class="st">"delim"</span>, <span class="st">"n_cols"</span>, <span class="st">"has_header"</span>, <span class="st">"has_nit"</span>]).agg(</span>
+<span id="cb4-26"><a href="#cb4-26" aria-hidden="true" tabindex="-1"></a>    n_files<span class="op">=</span>(<span class="st">"key"</span>, <span class="st">"count"</span>), mb<span class="op">=</span>(<span class="st">"size_mb"</span>, <span class="st">"sum"</span>)).<span class="bu">round</span>(<span class="dv">1</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>167 files, 919 MB total</code></pre>
+</div>
+<div class="cell-output cell-output-display" data-execution_count="4">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">n_files</th>
+<th data-quarto-table-cell-role="th">mb</th>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">year</th>
+<th data-quarto-table-cell-role="th">delim</th>
+<th data-quarto-table-cell-role="th">n_cols</th>
+<th data-quarto-table-cell-role="th">has_header</th>
+<th data-quarto-table-cell-role="th">has_nit</th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th rowspan="2" data-quarto-table-cell-role="th" data-valign="top">2012</th>
+<th data-quarto-table-cell-role="th">,</th>
+<th data-quarto-table-cell-role="th">29</th>
+<th data-quarto-table-cell-role="th">True</th>
+<th data-quarto-table-cell-role="th">True</th>
+<td>11</td>
+<td>59.4</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">;</th>
+<th data-quarto-table-cell-role="th">29</th>
+<th data-quarto-table-cell-role="th">True</th>
+<th data-quarto-table-cell-role="th">True</th>
+<td>1</td>
+<td>5.4</td>
+</tr>
+<tr class="odd">
+<th rowspan="2" data-quarto-table-cell-role="th" data-valign="top">2013</th>
+<th data-quarto-table-cell-role="th">,</th>
+<th data-quarto-table-cell-role="th">29</th>
+<th data-quarto-table-cell-role="th">True</th>
+<th data-quarto-table-cell-role="th">True</th>
+<td>11</td>
+<td>59.4</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">;</th>
+<th data-quarto-table-cell-role="th">29</th>
+<th data-quarto-table-cell-role="th">True</th>
+<th data-quarto-table-cell-role="th">True</th>
+<td>1</td>
+<td>4.9</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">2014</th>
+<th data-quarto-table-cell-role="th">,</th>
+<th data-quarto-table-cell-role="th">29</th>
+<th data-quarto-table-cell-role="th">True</th>
+<th data-quarto-table-cell-role="th">True</th>
+<td>12</td>
+<td>64.5</td>
+</tr>
+<tr class="even">
+<th rowspan="2" data-quarto-table-cell-role="th" data-valign="top">2015</th>
+<th data-quarto-table-cell-role="th">,</th>
+<th data-quarto-table-cell-role="th">29</th>
+<th data-quarto-table-cell-role="th">True</th>
+<th data-quarto-table-cell-role="th">True</th>
+<td>9</td>
+<td>48.7</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">;</th>
+<th data-quarto-table-cell-role="th">29</th>
+<th data-quarto-table-cell-role="th">True</th>
+<th data-quarto-table-cell-role="th">True</th>
+<td>3</td>
+<td>15.8</td>
+</tr>
+<tr class="even">
+<th rowspan="2" data-quarto-table-cell-role="th" data-valign="top">2016</th>
+<th data-quarto-table-cell-role="th">,</th>
+<th data-quarto-table-cell-role="th">29</th>
+<th data-quarto-table-cell-role="th">True</th>
+<th data-quarto-table-cell-role="th">True</th>
+<td>3</td>
+<td>16.6</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">;</th>
+<th data-quarto-table-cell-role="th">29</th>
+<th data-quarto-table-cell-role="th">True</th>
+<th data-quarto-table-cell-role="th">True</th>
+<td>9</td>
+<td>48.6</td>
+</tr>
+<tr class="even">
+<th rowspan="2" data-quarto-table-cell-role="th" data-valign="top">2017</th>
+<th data-quarto-table-cell-role="th">,</th>
+<th data-quarto-table-cell-role="th">29</th>
+<th data-quarto-table-cell-role="th">True</th>
+<th data-quarto-table-cell-role="th">True</th>
+<td>1</td>
+<td>5.0</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">;</th>
+<th data-quarto-table-cell-role="th">29</th>
+<th data-quarto-table-cell-role="th">True</th>
+<th data-quarto-table-cell-role="th">True</th>
+<td>11</td>
+<td>63.2</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">2018</th>
+<th data-quarto-table-cell-role="th">;</th>
+<th data-quarto-table-cell-role="th">29</th>
+<th data-quarto-table-cell-role="th">True</th>
+<th data-quarto-table-cell-role="th">True</th>
+<td>12</td>
+<td>68.9</td>
+</tr>
+<tr class="odd">
+<th rowspan="2" data-quarto-table-cell-role="th" data-valign="top">2019</th>
+<th data-quarto-table-cell-role="th">,</th>
+<th data-quarto-table-cell-role="th">29</th>
+<th data-quarto-table-cell-role="th">True</th>
+<th data-quarto-table-cell-role="th">True</th>
+<td>11</td>
+<td>66.7</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">;</th>
+<th data-quarto-table-cell-role="th">29</th>
+<th data-quarto-table-cell-role="th">True</th>
+<th data-quarto-table-cell-role="th">True</th>
+<td>1</td>
+<td>5.1</td>
+</tr>
+<tr class="odd">
+<th rowspan="2" data-quarto-table-cell-role="th" data-valign="top">2020</th>
+<th data-quarto-table-cell-role="th">,</th>
+<th data-quarto-table-cell-role="th">29</th>
+<th data-quarto-table-cell-role="th">True</th>
+<th data-quarto-table-cell-role="th">True</th>
+<td>8</td>
+<td>47.1</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">;</th>
+<th data-quarto-table-cell-role="th">29</th>
+<th data-quarto-table-cell-role="th">True</th>
+<th data-quarto-table-cell-role="th">True</th>
+<td>4</td>
+<td>20.5</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">2021</th>
+<th data-quarto-table-cell-role="th">,</th>
+<th data-quarto-table-cell-role="th">29</th>
+<th data-quarto-table-cell-role="th">True</th>
+<th data-quarto-table-cell-role="th">True</th>
+<td>12</td>
+<td>73.0</td>
+</tr>
+<tr class="even">
+<th rowspan="2" data-quarto-table-cell-role="th" data-valign="top">2022</th>
+<th data-quarto-table-cell-role="th">,</th>
+<th data-quarto-table-cell-role="th">29</th>
+<th data-quarto-table-cell-role="th">True</th>
+<th data-quarto-table-cell-role="th">True</th>
+<td>10</td>
+<td>60.4</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">;</th>
+<th data-quarto-table-cell-role="th">27</th>
+<th data-quarto-table-cell-role="th">True</th>
+<th data-quarto-table-cell-role="th">False</th>
+<td>2</td>
+<td>9.7</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">2023</th>
+<th data-quarto-table-cell-role="th">;</th>
+<th data-quarto-table-cell-role="th">27</th>
+<th data-quarto-table-cell-role="th">True</th>
+<th data-quarto-table-cell-role="th">False</th>
+<td>12</td>
+<td>53.8</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">2024</th>
+<th data-quarto-table-cell-role="th">;</th>
+<th data-quarto-table-cell-role="th">27</th>
+<th data-quarto-table-cell-role="th">True</th>
+<th data-quarto-table-cell-role="th">False</th>
+<td>11</td>
+<td>53.8</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">2025</th>
+<th data-quarto-table-cell-role="th">;</th>
+<th data-quarto-table-cell-role="th">27</th>
+<th data-quarto-table-cell-role="th">True</th>
+<th data-quarto-table-cell-role="th">False</th>
+<td>12</td>
+<td>68.9</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div></div>
+<div id="adffd602" class="cell markdown">
+<ul>
+<li>167 files, 919 MB, covering 2012-2025.</li>
+<li>Firm IDs run from January to October 2022. The last two 2022 files switch to the 27 column format with no firm ID, and so does everything after.</li>
+<li>the delimiter flips month to month (2015: 9 comma, 3 semicolon), but the column set stays the same within each format</li>
+<li>2025 has 13 files and 2024 has 11 files</li>
+</ul>
+</div>
+<div class="cell-container"><div class="cell-decorator"><pre>In [5]:</pre></div><div id="267680c8" class="cell" data-execution_count="5">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="co"># One raw data row from each format type, showing the three different number formats</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>samples <span class="op">=</span> {</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>    <span class="st">"2016 comma"</span>:     inv[(inv.year <span class="op">==</span> <span class="dv">2016</span>) <span class="op">&amp;</span> (inv.delim <span class="op">==</span> <span class="st">","</span>)].key.iloc[<span class="dv">0</span>],</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>    <span class="st">"2016 semicolon"</span>: inv[(inv.year <span class="op">==</span> <span class="dv">2016</span>) <span class="op">&amp;</span> (inv.delim <span class="op">==</span> <span class="st">";"</span>)].key.iloc[<span class="dv">0</span>],</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>    <span class="st">"2022 semicolon"</span>: inv[(inv.year <span class="op">==</span> <span class="dv">2022</span>) <span class="op">&amp;</span> (inv.delim <span class="op">==</span> <span class="st">";"</span>)].key.iloc[<span class="dv">0</span>],</span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> name, k <span class="kw">in</span> samples.items():</span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>    head <span class="op">=</span> s3.get_object(Bucket<span class="op">=</span>RAW_BUCKET, Key<span class="op">=</span>k, Range<span class="op">=</span><span class="st">"bytes=0-2000"</span>)[<span class="st">"Body"</span>].read()</span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="ch">\n</span><span class="sc">{</span>name<span class="sc">}</span><span class="ss">: </span><span class="sc">{</span>k<span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(head.split(<span class="st">b"</span><span class="ch">\n</span><span class="st">"</span>)[<span class="dv">1</span>].decode(<span class="st">"utf-8"</span>, <span class="st">"replace"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+2016 comma: colombia-customs/Expo_2016/06_Junio/Junio.csv
+1606,3,23,"DEU",3,"BOG",5,4,249,1,198,1,6,2,603199010,5,11,"U",1920,258,210,1162.4,3493221.23,0,0,0,0,"900011589","GREENEX S.A.S."
+
+2016 semicolon: colombia-customs/Expo_2016/01_Enero/Enero.csv
+1601;3;023;DEU;3;BOG;5;4;211;1;198;1;6;2;603199010;5;11;U;1350;215;170;823,2;2672527,03;0;0;0;0;900011589;GREENEX S.A.S.
+
+2022 semicolon: colombia-customs/Expo_2022/03_Marzo/Marzo.csv
+2203;1;249;;0;AXM;68;9;169;1;198;1;8;2;2710129200;68;67;M3;181,86; 263.675,15 ; 263.675,15 ; 186.240,81 ; 697.738.157,78 ;0,00;0,00;0,00;0,00</code></pre>
+</div>
+</div></div>
+<div id="12613de6" class="cell markdown">
+<p>2025’s extra file is a Jupyter checpoint copy, excluding it</p>
+<p>Three number formats: - Comma delimited - Semicolon, 29 - Semicolon, 27</p>
+</div>
+<div id="e5871612" class="cell markdown">
+<section id="testing-on-the-three-sample-files" class="level4" data-number="0.0.1">
+<h4 data-number="0.0.1" class="anchored" data-anchor-id="testing-on-the-three-sample-files"><span class="header-section-number">0.0.1</span> Testing on the three sample files</h4>
+</section>
+</div>
+<div class="cell-container"><div class="cell-decorator"><pre>In [6]:</pre></div><div id="19313e24" class="cell" data-execution_count="6">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="co"># only keeping some columns for analysis</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>KEEP <span class="op">=</span> [<span class="st">"FECH"</span>,<span class="st">"PAIS"</span>,<span class="st">"COD_PAI4"</span>,<span class="st">"COD_SAL"</span>,<span class="st">"DPTO1"</span>,<span class="st">"DPTO2"</span>,<span class="st">"VIA"</span>,<span class="st">"REGIM"</span>,<span class="st">"MODAD"</span>,<span class="st">"FINALID"</span>,</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>        <span class="st">"POSAR"</span>,<span class="st">"CODUNI2"</span>,<span class="st">"CANTI"</span>,<span class="st">"PBK"</span>,<span class="st">"PNK"</span>,<span class="st">"FOBDOL"</span>,<span class="st">"FOBPES"</span>,<span class="st">"FLETES"</span>,<span class="st">"SEGURO"</span>,<span class="st">"NIT"</span>,<span class="st">"RAZ_SIAL"</span>]</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>NUM  <span class="op">=</span> [<span class="st">"CANTI"</span>,<span class="st">"PBK"</span>,<span class="st">"PNK"</span>,<span class="st">"FOBDOL"</span>,<span class="st">"FOBPES"</span>,<span class="st">"FLETES"</span>,<span class="st">"SEGURO"</span>] <span class="co"># numeric values</span></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>INTS <span class="op">=</span> [<span class="st">"FECH"</span>,<span class="st">"PAIS"</span>,<span class="st">"DPTO1"</span>,<span class="st">"DPTO2"</span>,<span class="st">"VIA"</span>,<span class="st">"REGIM"</span>,<span class="st">"MODAD"</span>,<span class="st">"FINALID"</span>] <span class="co"># integer codes</span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>TXT  <span class="op">=</span> [<span class="st">"COD_PAI4"</span>,<span class="st">"COD_SAL"</span>,<span class="st">"CODUNI2"</span>,<span class="st">"NIT"</span>,<span class="st">"RAZ_SIAL"</span>] <span class="co"># text fields</span></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> read_one(key, delim):</span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Read one raw monthly CSV from S3 and return a cleaned, consistently typed Polars DataFrame."""</span></span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>    raw <span class="op">=</span> s3.get_object(Bucket<span class="op">=</span>RAW_BUCKET, Key<span class="op">=</span>key)[<span class="st">"Body"</span>].read()</span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a>    df <span class="op">=</span> pl.read_csv(io.BytesIO(raw), separator<span class="op">=</span>delim, encoding<span class="op">=</span><span class="st">"utf8-lossy"</span>, infer_schema<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a>    df <span class="op">=</span> df.rename({c: c.strip().lstrip(<span class="st">"</span><span class="ch">\ufeff</span><span class="st">"</span>) <span class="cf">for</span> c <span class="kw">in</span> df.columns}) </span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> c <span class="kw">in</span> KEEP:</span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> c <span class="kw">not</span> <span class="kw">in</span> df.columns:</span>
+<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a>            df <span class="op">=</span> df.with_columns(pl.lit(<span class="va">None</span>, dtype<span class="op">=</span>pl.String).alias(c))</span>
+<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a>    df <span class="op">=</span> df.select(KEEP)</span>
+<span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-18"><a href="#cb8-18" aria-hidden="true" tabindex="-1"></a>    num <span class="op">=</span> pl.col(NUM).<span class="bu">str</span>.strip_chars()</span>
+<span id="cb8-19"><a href="#cb8-19" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> delim <span class="op">==</span> <span class="st">";"</span>: </span>
+<span id="cb8-20"><a href="#cb8-20" aria-hidden="true" tabindex="-1"></a>        num <span class="op">=</span> num.<span class="bu">str</span>.replace_all(<span class="st">"."</span>, <span class="st">""</span>, literal<span class="op">=</span><span class="va">True</span>).<span class="bu">str</span>.replace_all(<span class="st">","</span>, <span class="st">"."</span>, literal<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb8-21"><a href="#cb8-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-22"><a href="#cb8-22" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> df.with_columns(</span>
+<span id="cb8-23"><a href="#cb8-23" aria-hidden="true" tabindex="-1"></a>        num.cast(pl.Float64, strict<span class="op">=</span><span class="va">False</span>),</span>
+<span id="cb8-24"><a href="#cb8-24" aria-hidden="true" tabindex="-1"></a>        pl.col(INTS).<span class="bu">str</span>.strip_chars().cast(pl.Int64, strict<span class="op">=</span><span class="va">False</span>),</span>
+<span id="cb8-25"><a href="#cb8-25" aria-hidden="true" tabindex="-1"></a>        pl.col(TXT).<span class="bu">str</span>.strip_chars(),</span>
+<span id="cb8-26"><a href="#cb8-26" aria-hidden="true" tabindex="-1"></a>        pl.col(<span class="st">"POSAR"</span>).<span class="bu">str</span>.strip_chars().<span class="bu">str</span>.zfill(<span class="dv">10</span>),   <span class="co"># restore leading zeros on product codes</span></span>
+<span id="cb8-27"><a href="#cb8-27" aria-hidden="true" tabindex="-1"></a>        pl.lit(key).alias(<span class="st">"source_file"</span>),</span>
+<span id="cb8-28"><a href="#cb8-28" aria-hidden="true" tabindex="-1"></a>    )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div></div>
+<div class="cell-container"><div class="cell-decorator"><pre>In [7]:</pre></div><div id="b88c99d6" class="cell" data-execution_count="7">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Check the reader on one file of each format</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> name, k <span class="kw">in</span> samples.items():</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>    d <span class="op">=</span> inv.loc[inv.key <span class="op">==</span> k, <span class="st">"delim"</span>].iloc[<span class="dv">0</span>]</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>    df <span class="op">=</span> read_one(k, d)</span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(name, df.shape)</span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(df.select([<span class="st">"FECH"</span>,<span class="st">"COD_PAI4"</span>,<span class="st">"POSAR"</span>,<span class="st">"PNK"</span>,<span class="st">"FOBDOL"</span>,<span class="st">"FOBPES"</span>,<span class="st">"NIT"</span>]).head(<span class="dv">3</span>))</span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="st">"nulls in FOBDOL:"</span>, df[<span class="st">"FOBDOL"</span>].null_count(), <span class="st">"</span><span class="ch">\n</span><span class="st">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>2016 comma (36437, 22)
+shape: (3, 7)
+┌──────┬──────────┬────────────┬───────┬────────┬──────────┬───────────┐
+│ FECH ┆ COD_PAI4 ┆ POSAR      ┆ PNK   ┆ FOBDOL ┆ FOBPES   ┆ NIT       │
+│ ---  ┆ ---      ┆ ---        ┆ ---   ┆ ---    ┆ ---      ┆ ---       │
+│ i64  ┆ str      ┆ str        ┆ f64   ┆ f64    ┆ f64      ┆ str       │
+╞══════╪══════════╪════════════╪═══════╪════════╪══════════╪═══════════╡
+│ 1606 ┆ DEU      ┆ 0603199010 ┆ 210.0 ┆ 1162.4 ┆ 3.4932e6 ┆ 900011589 │
+│ 1606 ┆ DEU      ┆ 6104630000 ┆ 69.99 ┆ 5520.0 ┆ 1.6620e7 ┆ 900108161 │
+│ 1606 ┆ DEU      ┆ 6106200000 ┆ 2.15  ┆ 170.0  ┆ 511854.7 ┆ 900108161 │
+└──────┴──────────┴────────────┴───────┴────────┴──────────┴───────────┘
+nulls in FOBDOL: 0 
+
+2016 semicolon (28583, 22)
+shape: (3, 7)
+┌──────┬──────────┬────────────┬────────┬──────────┬───────────┬───────────┐
+│ FECH ┆ COD_PAI4 ┆ POSAR      ┆ PNK    ┆ FOBDOL   ┆ FOBPES    ┆ NIT       │
+│ ---  ┆ ---      ┆ ---        ┆ ---    ┆ ---      ┆ ---       ┆ ---       │
+│ i64  ┆ str      ┆ str        ┆ f64    ┆ f64      ┆ f64       ┆ str       │
+╞══════╪══════════╪════════════╪════════╪══════════╪═══════════╪═══════════╡
+│ 1601 ┆ DEU      ┆ 0603199010 ┆ 170.0  ┆ 823.2    ┆ 2.6725e6  ┆ 900011589 │
+│ 1601 ┆ DEU      ┆ 0604200000 ┆ 7.0    ┆ 56.0     ┆ 181804.56 ┆ 900011589 │
+│ 1601 ┆ DEU      ┆ 7007210000 ┆ 3303.0 ┆ 36830.39 ┆ 1.1950e8  ┆ 860535706 │
+└──────┴──────────┴────────────┴────────┴──────────┴───────────┴───────────┘
+nulls in FOBDOL: 0 
+
+2022 semicolon (38209, 22)
+shape: (3, 7)
+┌──────┬──────────┬────────────┬───────────┬───────────┬──────────┬──────┐
+│ FECH ┆ COD_PAI4 ┆ POSAR      ┆ PNK       ┆ FOBDOL    ┆ FOBPES   ┆ NIT  │
+│ ---  ┆ ---      ┆ ---        ┆ ---       ┆ ---       ┆ ---      ┆ ---  │
+│ i64  ┆ str      ┆ str        ┆ f64       ┆ f64       ┆ f64      ┆ str  │
+╞══════╪══════════╪════════════╪═══════════╪═══════════╪══════════╪══════╡
+│ 2203 ┆ null     ┆ 2710129200 ┆ 263675.15 ┆ 186240.81 ┆ 6.9774e8 ┆ null │
+│ 2203 ┆ MNP      ┆ 2710129200 ┆ 32963.81  ┆ 23283.23  ┆ 8.7229e7 ┆ null │
+│ 2203 ┆ null     ┆ 0603199010 ┆ 1425.0    ┆ 5808.2    ┆ 2.2284e7 ┆ null │
+└──────┴──────────┴────────────┴───────────┴───────────┴──────────┴──────┘
+nulls in FOBDOL: 0 
+</code></pre>
+</div>
+</div></div>
+<div id="b365fec1" class="cell markdown">
+<p>Already something to see. Greenex shipped the same product to Germany at $4.84/kg in January and $5.54/kg in June, while the Peso strengthened.</p>
+</div>
+<div id="eb62c703" class="cell markdown">
+<section id="processing-data-and-writing-to-s3" class="level3" data-number="0.1">
+<h3 data-number="0.1" class="anchored" data-anchor-id="processing-data-and-writing-to-s3"><span class="header-section-number">0.1</span> Processing data and writing to S3</h3>
+</section>
+</div>
+<div class="cell-container"><div class="cell-decorator"><pre>In [8]:</pre></div><div id="7ef373c2" class="cell" data-execution_count="8">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Ingest all raw CSVs into one clean Parquet file per year in S3</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> RUN_INGEST:</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>    log <span class="op">=</span> [] </span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> y <span class="kw">in</span> <span class="bu">sorted</span>(inv.year.unique()):</span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>        parts <span class="op">=</span> []</span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>        <span class="cf">for</span> _, r <span class="kw">in</span> inv[inv.year <span class="op">==</span> y].iterrows():</span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>            df <span class="op">=</span> read_one(r.key, r.delim)</span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>            parts.append(df)</span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>            log.append({<span class="st">"key"</span>: r.key, <span class="st">"year"</span>: y, <span class="st">"rows"</span>: df.height,</span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a>                        <span class="st">"null_fobdol"</span>: df[<span class="st">"FOBDOL"</span>].null_count(),</span>
+<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a>                        <span class="st">"null_pnk"</span>: df[<span class="st">"PNK"</span>].null_count(),</span>
+<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a>                        <span class="st">"has_nit"</span>: df[<span class="st">"NIT"</span>].null_count() <span class="op">&lt;</span> df.height})</span>
+<span id="cb11-13"><a href="#cb11-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-14"><a href="#cb11-14" aria-hidden="true" tabindex="-1"></a>        yr <span class="op">=</span> pl.concat(parts).with_columns(</span>
+<span id="cb11-15"><a href="#cb11-15" aria-hidden="true" tabindex="-1"></a>            (<span class="dv">2000</span> <span class="op">+</span> pl.col(<span class="st">"FECH"</span>) <span class="op">//</span> <span class="dv">100</span>).alias(<span class="st">"year"</span>),</span>
+<span id="cb11-16"><a href="#cb11-16" aria-hidden="true" tabindex="-1"></a>            (pl.col(<span class="st">"FECH"</span>) <span class="op">%</span> <span class="dv">100</span>).alias(<span class="st">"month"</span>),</span>
+<span id="cb11-17"><a href="#cb11-17" aria-hidden="true" tabindex="-1"></a>        )</span>
+<span id="cb11-18"><a href="#cb11-18" aria-hidden="true" tabindex="-1"></a>        buf <span class="op">=</span> io.BytesIO()</span>
+<span id="cb11-19"><a href="#cb11-19" aria-hidden="true" tabindex="-1"></a>        yr.write_parquet(buf, compression<span class="op">=</span><span class="st">"zstd"</span>)</span>
+<span id="cb11-20"><a href="#cb11-20" aria-hidden="true" tabindex="-1"></a>        s3.put_object(Bucket<span class="op">=</span>OUT_BUCKET, Key<span class="op">=</span><span class="ss">f"</span><span class="sc">{</span>OUT_PREFIX<span class="sc">}</span><span class="ss">/expo_</span><span class="sc">{</span>y<span class="sc">}</span><span class="ss">.parquet"</span>, Body<span class="op">=</span>buf.getvalue())</span>
+<span id="cb11-21"><a href="#cb11-21" aria-hidden="true" tabindex="-1"></a>        <span class="bu">print</span>(y, yr.height, <span class="st">"rows -&gt;"</span>, <span class="bu">round</span>(buf.tell() <span class="op">/</span> <span class="fl">1e6</span>, <span class="dv">1</span>), <span class="st">"MB"</span>)</span>
+<span id="cb11-22"><a href="#cb11-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-23"><a href="#cb11-23" aria-hidden="true" tabindex="-1"></a>    log <span class="op">=</span> pd.DataFrame(log)</span>
+<span id="cb11-24"><a href="#cb11-24" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="st">"</span><span class="ch">\n</span><span class="st">TOTAL rows:"</span>, log.rows.<span class="bu">sum</span>())</span>
+<span id="cb11-25"><a href="#cb11-25" aria-hidden="true" tabindex="-1"></a><span class="cf">else</span>:</span>
+<span id="cb11-26"><a href="#cb11-26" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"RUN_INGEST is False: using existing clean Parquet files in s3://</span><span class="sc">{</span>OUT_BUCKET<span class="sc">}</span><span class="ss">/</span><span class="sc">{</span>OUT_PREFIX<span class="sc">}</span><span class="ss">/"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>RUN_INGEST is False: using existing clean Parquet files in s3://dsan6000-mjb514/colombia/clean/</code></pre>
+</div>
+</div></div>
+<div id="995169d4" class="cell markdown">
+<ul>
+<li>6373962 export declarations from January 2012 to December 2025 (missing december 2024)</li>
+<li>168 MB of clean Parquet</li>
+<li>I see a steady growth from about 416k in 2013 to 449k in 2021, with a dip in 2020 during covid, a dip in 2023-24, and a record high in 2025</li>
+</ul>
+</div>
+<div id="7b8f1daa" class="cell markdown">
+<section id="looking-at-files-with-null" class="level4" data-number="0.1.1">
+<h4 data-number="0.1.1" class="anchored" data-anchor-id="looking-at-files-with-null"><span class="header-section-number">0.1.1</span> Looking at files with null</h4>
+</section>
+</div>
+<div class="cell-container"><div class="cell-decorator"><pre>In [9]:</pre></div><div id="99432c94" class="cell" data-execution_count="9">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Data quality: blank rows and missing values, by source file </span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>CLEAN <span class="op">=</span> <span class="ss">f"s3://</span><span class="sc">{</span>OUT_BUCKET<span class="sc">}</span><span class="ss">/</span><span class="sc">{</span>OUT_PREFIX<span class="sc">}</span><span class="ss">/expo_*.parquet"</span></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>nulls <span class="op">=</span> con.execute(<span class="ss">f"""</span></span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a><span class="ss">    SELECT source_file,</span></span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a><span class="ss">           count(*) FILTER (WHERE FECH IS NULL) AS blank_rows,</span></span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a><span class="ss">           count(*) FILTER (WHERE FECH IS NOT NULL AND PNK IS NULL) AS missing_net_weight,</span></span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a><span class="ss">           count(*) FILTER (WHERE FECH IS NOT NULL AND FOBDOL IS NULL) AS missing_usd_value</span></span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a><span class="ss">    FROM read_parquet('</span><span class="sc">{</span>CLEAN<span class="sc">}</span><span class="ss">')</span></span>
+<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a><span class="ss">    GROUP BY source_file</span></span>
+<span id="cb13-11"><a href="#cb13-11" aria-hidden="true" tabindex="-1"></a><span class="ss">    HAVING blank_rows + missing_net_weight + missing_usd_value &gt; 0</span></span>
+<span id="cb13-12"><a href="#cb13-12" aria-hidden="true" tabindex="-1"></a><span class="ss">    ORDER BY source_file</span></span>
+<span id="cb13-13"><a href="#cb13-13" aria-hidden="true" tabindex="-1"></a><span class="ss">"""</span>).df()</span>
+<span id="cb13-14"><a href="#cb13-14" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(nulls.to_string(index<span class="op">=</span><span class="va">False</span>))</span>
+<span id="cb13-15"><a href="#cb13-15" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"</span><span class="ch">\n</span><span class="st">Totals:"</span>, nulls[[<span class="st">"blank_rows"</span>, <span class="st">"missing_net_weight"</span>, <span class="st">"missing_usd_value"</span>]].<span class="bu">sum</span>().to_dict())</span>
+<span id="cb13-16"><a href="#cb13-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-17"><a href="#cb13-17" aria-hidden="true" tabindex="-1"></a><span class="co"># Confirm the blank row really is empty in every column</span></span>
+<span id="cb13-18"><a href="#cb13-18" aria-hidden="true" tabindex="-1"></a>con.execute(<span class="ss">f"SELECT * FROM read_parquet('</span><span class="sc">{</span>CLEAN<span class="sc">}</span><span class="ss">') WHERE FECH IS NULL"</span>).df()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>                                            source_file  blank_rows  missing_net_weight  missing_usd_value
+          colombia-customs/Expo_2013/03_Marzo/Marzo.csv           1                   0                  0
+          colombia-customs/Expo_2020/04_Abril/Abril.csv           0                   1                  0
+            colombia-customs/Expo_2020/05_Mayo/Mayo.csv           0                   1                  0
+          colombia-customs/Expo_2020/06_Junio/Junio.csv           0                   1                  0
+          colombia-customs/Expo_2020/07_Julio/Julio.csv           0                   1                  0
+          colombia-customs/Expo_2022/03_Marzo/Marzo.csv           0                   1                  0
+            colombia-customs/Expo_2023/05_Mayo/Mayo.csv           0                   1                  0
+          colombia-customs/Expo_2024/01_Enero/Enero.csv           0                   1                  0
+          colombia-customs/Expo_2024/07_Julio/Julio.csv           0                   1                  0
+        colombia-customs/Expo_2024/08_Agosto/Agosto.csv           0                   1                  0
+colombia-customs/Expo_2024/09_Septiembre/Septiembre.csv           0                   1                  0
+      colombia-customs/Expo_2024/10_Octubre/Octubre.csv           0                   1                  0
+  colombia-customs/Expo_2024/11_Noviembre/Noviembre.csv           0                   1                  0
+      colombia-customs/Expo_2025/02_Febrero/Febrero.csv           0                   1                  0
+          colombia-customs/Expo_2025/03_Marzo/Marzo.csv           0                   1                  0
+          colombia-customs/Expo_2025/04_Abril/Abril.csv           0                   1                  0
+            colombia-customs/Expo_2025/05_Mayo/Mayo.csv           0                   1                  0
+          colombia-customs/Expo_2025/06_Junio/Junio.csv           0                   1                  0
+          colombia-customs/Expo_2025/07_Julio/Julio.csv           0                   1                  0
+        colombia-customs/Expo_2025/08_Agosto/Agosto.csv           0                   1                  0
+colombia-customs/Expo_2025/09_Septiembre/Septiembre.csv           0                   1                  0
+      colombia-customs/Expo_2025/10_Octubre/Octubre.csv           0                   1                  0
+  colombia-customs/Expo_2025/11_Noviembre/Noviembre.csv           0                   1                  0
+  colombia-customs/Expo_2025/12_Diciembre/Diciembre.csv           0                   1                  0
+
+Totals: {'blank_rows': 1, 'missing_net_weight': 23, 'missing_usd_value': 0}</code></pre>
+</div>
+<div class="cell-output cell-output-display" data-execution_count="9">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">FECH</th>
+<th data-quarto-table-cell-role="th">PAIS</th>
+<th data-quarto-table-cell-role="th">COD_PAI4</th>
+<th data-quarto-table-cell-role="th">COD_SAL</th>
+<th data-quarto-table-cell-role="th">DPTO1</th>
+<th data-quarto-table-cell-role="th">DPTO2</th>
+<th data-quarto-table-cell-role="th">VIA</th>
+<th data-quarto-table-cell-role="th">REGIM</th>
+<th data-quarto-table-cell-role="th">MODAD</th>
+<th data-quarto-table-cell-role="th">FINALID</th>
+<th data-quarto-table-cell-role="th">...</th>
+<th data-quarto-table-cell-role="th">PNK</th>
+<th data-quarto-table-cell-role="th">FOBDOL</th>
+<th data-quarto-table-cell-role="th">FOBPES</th>
+<th data-quarto-table-cell-role="th">FLETES</th>
+<th data-quarto-table-cell-role="th">SEGURO</th>
+<th data-quarto-table-cell-role="th">NIT</th>
+<th data-quarto-table-cell-role="th">RAZ_SIAL</th>
+<th data-quarto-table-cell-role="th">source_file</th>
+<th data-quarto-table-cell-role="th">year</th>
+<th data-quarto-table-cell-role="th">month</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">0</th>
+<td>&lt;NA&gt;</td>
+<td>&lt;NA&gt;</td>
+<td>None</td>
+<td>None</td>
+<td>&lt;NA&gt;</td>
+<td>&lt;NA&gt;</td>
+<td>&lt;NA&gt;</td>
+<td>&lt;NA&gt;</td>
+<td>&lt;NA&gt;</td>
+<td>&lt;NA&gt;</td>
+<td>...</td>
+<td>NaN</td>
+<td>NaN</td>
+<td>NaN</td>
+<td>NaN</td>
+<td>NaN</td>
+<td>None</td>
+<td>None</td>
+<td>colombia-customs/Expo_2013/03_Marzo/Marzo.csv</td>
+<td>&lt;NA&gt;</td>
+<td>&lt;NA&gt;</td>
+</tr>
+</tbody>
+</table>
+
+<p>1 rows × 24 columns</p>
+</div>
+</div>
+</div></div>
+<div id="5c2eb1fd" class="cell markdown">
+<section id="corrupted-peso-value" class="level2" data-number="1">
+<h2 data-number="1" class="anchored" data-anchor-id="corrupted-peso-value"><span class="header-section-number">1</span> Corrupted Peso Value</h2>
+</section>
+</div>
+<div class="cell-container"><div class="cell-decorator"><pre>In [10]:</pre></div><div id="d390ed00" class="cell" data-execution_count="10">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Raw view and check for corrupted peso</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>con.execute(<span class="ss">f"CREATE OR REPLACE VIEW expo_raw AS SELECT * FROM read_parquet('</span><span class="sc">{</span>CLEAN<span class="sc">}</span><span class="ss">') WHERE FECH IS NOT NULL"</span>)</span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>bad <span class="op">=</span> con.execute(<span class="st">"""</span></span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a><span class="st">    SELECT year, month, count(*) AS n_bad,</span></span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a><span class="st">           min(FOBPES / FOBDOL) AS min_ratio, max(FOBPES / FOBDOL) AS max_ratio</span></span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a><span class="st">    FROM expo_raw</span></span>
+<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a><span class="st">    WHERE FOBDOL &gt; 0 AND (FOBPES / FOBDOL &gt; 10000 OR FOBPES / FOBDOL &lt; 500)</span></span>
+<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a><span class="st">    GROUP BY ALL ORDER BY year, month</span></span>
+<span id="cb15-10"><a href="#cb15-10" aria-hidden="true" tabindex="-1"></a><span class="st">"""</span>).df()</span>
+<span id="cb15-11"><a href="#cb15-11" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(bad.to_string(index<span class="op">=</span><span class="va">False</span>))</span>
+<span id="cb15-12"><a href="#cb15-12" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"total corrupted peso values:"</span>, bad.n_bad.<span class="bu">sum</span>())</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code> year  month  n_bad    min_ratio    max_ratio
+ 2012      1      1 1.840054e+10 1.840054e+10
+ 2012      2      1 1.785524e+10 1.785524e+10
+ 2012      3      1 1.768720e+10 1.768720e+10
+ 2012      4      1 1.777697e+10 1.777697e+10
+ 2012      5      1 1.783731e+10 1.783731e+10
+ 2012      6      2 5.966825e+05 1.791628e+10
+ 2012      7      1 1.780956e+10 1.780956e+10
+ 2012      8      1 1.798882e+10 1.798882e+10
+ 2012      9      1 1.808099e+10 1.808099e+10
+ 2012     11      1 1.812388e+10 1.812388e+10
+ 2013      1      1 1.765330e+10 1.765330e+10
+ 2013      2      1 1.792789e+10 1.792789e+10
+ 2013      4      1 1.830349e+10 1.830349e+10
+ 2013      5      1 1.844837e+10 1.844837e+10
+ 2013      6      1 1.914186e+10 1.914186e+10
+ 2013      8      1 1.904944e+10 1.904944e+10
+ 2013      9      1 1.917520e+10 1.917520e+10
+ 2013     10      1 1.888670e+10 1.888670e+10
+ 2014      1      1 1.959905e+10 1.959905e+10
+ 2014      6      1 1.878158e+10 1.878158e+10
+ 2021     10     84 0.000000e+00 4.659878e+02
+total corrupted peso values: 105</code></pre>
+</div>
+</div></div>
+<div class="cell-container"><div class="cell-decorator"><pre>In [11]:</pre></div><div id="5535522f" class="cell" data-execution_count="11">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Final view: corrupted peso values set to null</span></span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>con.execute(<span class="ss">f"""</span></span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a><span class="ss">    CREATE OR REPLACE VIEW expo AS</span></span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a><span class="ss">    SELECT * REPLACE (</span></span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a><span class="ss">        CASE WHEN FOBDOL &gt; 0 AND FOBPES / FOBDOL BETWEEN 500 AND 10000 THEN FOBPES END AS FOBPES)</span></span>
+<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a><span class="ss">    FROM read_parquet('</span><span class="sc">{</span>CLEAN<span class="sc">}</span><span class="ss">')</span></span>
+<span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a><span class="ss">    WHERE FECH IS NOT NULL</span></span>
+<span id="cb17-8"><a href="#cb17-8" aria-hidden="true" tabindex="-1"></a><span class="ss">"""</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="11">
+<pre><code>&lt;_duckdb.DuckDBPyConnection at 0x7f6f21cb1240&gt;</code></pre>
+</div>
+</div></div>
+<div id="d1b06b25" class="cell markdown">
+<section id="does-the-exchange-rate-move-enough-how-much-of-the-export-value-is-commodities" class="level4" data-number="1.0.1">
+<h4 data-number="1.0.1" class="anchored" data-anchor-id="does-the-exchange-rate-move-enough-how-much-of-the-export-value-is-commodities"><span class="header-section-number">1.0.1</span> Does the exchange rate move enough? How much of the export value is commodities?</h4>
+</section>
+</div>
+<div class="cell-container"><div class="cell-decorator"><pre>In [12]:</pre></div><div id="d57744bd" class="cell" data-execution_count="12">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Yearly totals, implied COP/USD range, and share of rows with a firm ID</span></span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>monthly <span class="op">=</span> con.execute(<span class="st">"""</span></span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a><span class="st">    SELECT year, month,</span></span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a><span class="st">           count(*)                      AS n_decl,</span></span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a><span class="st">           sum(FOBDOL) / 1e9             AS fob_busd,</span></span>
+<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a><span class="st">           median(FOBPES / FOBDOL)       AS cop_per_usd,</span></span>
+<span id="cb19-7"><a href="#cb19-7" aria-hidden="true" tabindex="-1"></a><span class="st">           avg((NIT IS NOT NULL)::INT)   AS share_with_nit</span></span>
+<span id="cb19-8"><a href="#cb19-8" aria-hidden="true" tabindex="-1"></a><span class="st">    FROM expo WHERE FOBDOL &gt; 0</span></span>
+<span id="cb19-9"><a href="#cb19-9" aria-hidden="true" tabindex="-1"></a><span class="st">    GROUP BY year, month ORDER BY year, month</span></span>
+<span id="cb19-10"><a href="#cb19-10" aria-hidden="true" tabindex="-1"></a><span class="st">"""</span>).df()</span>
+<span id="cb19-11"><a href="#cb19-11" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(monthly.groupby(<span class="st">"year"</span>).agg(</span>
+<span id="cb19-12"><a href="#cb19-12" aria-hidden="true" tabindex="-1"></a>    n_decl<span class="op">=</span>(<span class="st">"n_decl"</span>, <span class="st">"sum"</span>), fob_busd<span class="op">=</span>(<span class="st">"fob_busd"</span>, <span class="st">"sum"</span>),</span>
+<span id="cb19-13"><a href="#cb19-13" aria-hidden="true" tabindex="-1"></a>    fx_min<span class="op">=</span>(<span class="st">"cop_per_usd"</span>, <span class="st">"min"</span>), fx_max<span class="op">=</span>(<span class="st">"cop_per_usd"</span>, <span class="st">"max"</span>),</span>
+<span id="cb19-14"><a href="#cb19-14" aria-hidden="true" tabindex="-1"></a>    share_nit<span class="op">=</span>(<span class="st">"share_with_nit"</span>, <span class="st">"mean"</span>)).<span class="bu">round</span>(<span class="dv">2</span>))</span>
+<span id="cb19-15"><a href="#cb19-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-16"><a href="#cb19-16" aria-hidden="true" tabindex="-1"></a><span class="co"># Export value by product chapter </span></span>
+<span id="cb19-17"><a href="#cb19-17" aria-hidden="true" tabindex="-1"></a>total <span class="op">=</span> con.execute(<span class="st">"SELECT sum(FOBDOL) FROM expo"</span>).fetchone()[<span class="dv">0</span>]</span>
+<span id="cb19-18"><a href="#cb19-18" aria-hidden="true" tabindex="-1"></a>chap <span class="op">=</span> con.execute(<span class="st">"""</span></span>
+<span id="cb19-19"><a href="#cb19-19" aria-hidden="true" tabindex="-1"></a><span class="st">    SELECT substr(POSAR, 1, 2) AS chapter, sum(FOBDOL) / 1e9 AS fob_busd, count(*) AS n_decl</span></span>
+<span id="cb19-20"><a href="#cb19-20" aria-hidden="true" tabindex="-1"></a><span class="st">    FROM expo GROUP BY chapter ORDER BY fob_busd DESC LIMIT 10</span></span>
+<span id="cb19-21"><a href="#cb19-21" aria-hidden="true" tabindex="-1"></a><span class="st">"""</span>).df()</span>
+<span id="cb19-22"><a href="#cb19-22" aria-hidden="true" tabindex="-1"></a>chap[<span class="st">"value_share"</span>] <span class="op">=</span> (chap.fob_busd <span class="op">*</span> <span class="fl">1e9</span> <span class="op">/</span> total).<span class="bu">round</span>(<span class="dv">3</span>)</span>
+<span id="cb19-23"><a href="#cb19-23" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(chap)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>      n_decl  fob_busd   fx_min   fx_max  share_nit
+year                                               
+2012  417899     60.13  1762.93  1836.34       1.00
+2013  415723     58.83  1768.70  1934.95       1.00
+2014  415693     54.86  1856.73  2346.90       1.00
+2015  423357     36.02  2387.86  3264.15       1.00
+2016  443192     31.66  2919.89  3356.78       1.00
+2017  467445     38.02  2867.97  3031.40       1.00
+2018  474460     41.90  2778.27  3196.30       1.00
+2019  492610     39.49  3115.70  3431.46       1.00
+2020  440317     31.06  3313.40  3983.29       1.00
+2021  498945     41.39  3478.11  3977.06       1.00
+2022  488354     56.91  3759.54  4914.71       0.83
+2023  459332     49.77  3959.52  4808.14       0.00
+2024  434428     45.08  3864.97  4413.79       0.00
+2025  502206     50.20  3779.20  4321.77       0.00
+  chapter    fob_busd  n_decl  value_share
+0      27  342.423968   52015        0.539
+1      09   40.682293  169845        0.064
+2      71   38.533115   45748        0.061
+3      06   23.044293  835924        0.036
+4      39   21.958342  497996        0.035
+5      08   17.223633  201504        0.027
+6      72    9.172343   23667        0.014
+7      17    8.736910  111039        0.014
+8      15    8.664077   31344        0.014
+9      85    8.204871  192366        0.013</code></pre>
+</div>
+</div></div>
+<div id="49c45316" class="cell markdown">
+<ul>
+<li>Exchange rate variation is huge. The peso goes from about 1,800 per dollar in 2012 to about 4900 per dollar in 2022.</li>
+<li>100% of rows from 2012 to 2021 have firm ids, and 83% in 2022 (stopping in October 2022).</li>
+<li>Oil, coal, and gold make up about 60% of export value but under 2% of declarations. Their prices are set on the world market, so I will exclude them from the pricing to market analysis.</li>
+</ul>
+</div>
+<div id="b3a75235" class="cell markdown">
+<p>Most of the bad rows show n_bad = 1 with a ratio around 18 billion, so it’s individual rows with a corrupted peso value</p>
+</div>
+<div id="762802b5" class="cell markdown">
+<p>There are 21 roes with peso values about 10 million times too big.</p>
+</div>
+<div class="cell-container"><div class="cell-decorator"><pre>In [13]:</pre></div><div id="d2462c36" class="cell" data-execution_count="13">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="co"># how much is measured in kg?</span></span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>units <span class="op">=</span> con.execute(<span class="st">"""</span></span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a><span class="st">    SELECT CODUNI2 AS unit, count(*) AS n_decl, sum(FOBDOL)/1e9 AS fob_busd</span></span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a><span class="st">    FROM expo WHERE substr(POSAR,1,2) NOT IN ('27','71')</span></span>
+<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a><span class="st">    GROUP BY unit ORDER BY n_decl DESC LIMIT 6</span></span>
+<span id="cb21-6"><a href="#cb21-6" aria-hidden="true" tabindex="-1"></a><span class="st">"""</span>).df()</span>
+<span id="cb21-7"><a href="#cb21-7" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(units, <span class="st">"</span><span class="ch">\n</span><span class="st">"</span>)</span>
+<span id="cb21-8"><a href="#cb21-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-9"><a href="#cb21-9" aria-hidden="true" tabindex="-1"></a><span class="co"># panel depth: firm x product x destination combos observed in many months </span></span>
+<span id="cb21-10"><a href="#cb21-10" aria-hidden="true" tabindex="-1"></a>depth <span class="op">=</span> con.execute(<span class="st">"""</span></span>
+<span id="cb21-11"><a href="#cb21-11" aria-hidden="true" tabindex="-1"></a><span class="st">    WITH t AS (</span></span>
+<span id="cb21-12"><a href="#cb21-12" aria-hidden="true" tabindex="-1"></a><span class="st">        SELECT NIT, POSAR, COD_PAI4, count(DISTINCT FECH) AS n_months, sum(FOBDOL) AS fob</span></span>
+<span id="cb21-13"><a href="#cb21-13" aria-hidden="true" tabindex="-1"></a><span class="st">        FROM expo</span></span>
+<span id="cb21-14"><a href="#cb21-14" aria-hidden="true" tabindex="-1"></a><span class="st">        WHERE NIT IS NOT NULL AND substr(POSAR,1,2) NOT IN ('27','71') AND PNK &gt; 0</span></span>
+<span id="cb21-15"><a href="#cb21-15" aria-hidden="true" tabindex="-1"></a><span class="st">        GROUP BY ALL)</span></span>
+<span id="cb21-16"><a href="#cb21-16" aria-hidden="true" tabindex="-1"></a><span class="st">    SELECT CASE WHEN n_months &gt;= 24 THEN '24+ months' WHEN n_months &gt;= 12 THEN '12-23'</span></span>
+<span id="cb21-17"><a href="#cb21-17" aria-hidden="true" tabindex="-1"></a><span class="st">                WHEN n_months &gt;= 6 THEN '6-11' ELSE '&lt;6' END AS months_observed,</span></span>
+<span id="cb21-18"><a href="#cb21-18" aria-hidden="true" tabindex="-1"></a><span class="st">           count(*) AS n_triples, round(sum(fob)/1e9, 1) AS fob_busd</span></span>
+<span id="cb21-19"><a href="#cb21-19" aria-hidden="true" tabindex="-1"></a><span class="st">    FROM t GROUP BY 1 ORDER BY 1</span></span>
+<span id="cb21-20"><a href="#cb21-20" aria-hidden="true" tabindex="-1"></a><span class="st">"""</span>).df()</span>
+<span id="cb21-21"><a href="#cb21-21" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(depth, <span class="st">"</span><span class="ch">\n</span><span class="st">"</span>)</span>
+<span id="cb21-22"><a href="#cb21-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-23"><a href="#cb21-23" aria-hidden="true" tabindex="-1"></a><span class="co"># firms exporting the same product to 2+ destinations in the same month</span></span>
+<span id="cb21-24"><a href="#cb21-24" aria-hidden="true" tabindex="-1"></a>ptm <span class="op">=</span> con.execute(<span class="st">"""</span></span>
+<span id="cb21-25"><a href="#cb21-25" aria-hidden="true" tabindex="-1"></a><span class="st">    WITH t AS (</span></span>
+<span id="cb21-26"><a href="#cb21-26" aria-hidden="true" tabindex="-1"></a><span class="st">        SELECT NIT, POSAR, FECH, count(DISTINCT COD_PAI4) AS n_dest</span></span>
+<span id="cb21-27"><a href="#cb21-27" aria-hidden="true" tabindex="-1"></a><span class="st">        FROM expo</span></span>
+<span id="cb21-28"><a href="#cb21-28" aria-hidden="true" tabindex="-1"></a><span class="st">        WHERE NIT IS NOT NULL AND substr(POSAR,1,2) NOT IN ('27','71')</span></span>
+<span id="cb21-29"><a href="#cb21-29" aria-hidden="true" tabindex="-1"></a><span class="st">        GROUP BY ALL)</span></span>
+<span id="cb21-30"><a href="#cb21-30" aria-hidden="true" tabindex="-1"></a><span class="st">    SELECT count(*) FILTER (WHERE n_dest &gt;= 2) AS firm_product_months_multi_dest,</span></span>
+<span id="cb21-31"><a href="#cb21-31" aria-hidden="true" tabindex="-1"></a><span class="st">           count(DISTINCT NIT) FILTER (WHERE n_dest &gt;= 2) AS firms_multi_dest,</span></span>
+<span id="cb21-32"><a href="#cb21-32" aria-hidden="true" tabindex="-1"></a><span class="st">           count(*) AS all_firm_product_months</span></span>
+<span id="cb21-33"><a href="#cb21-33" aria-hidden="true" tabindex="-1"></a><span class="st">    FROM t</span></span>
+<span id="cb21-34"><a href="#cb21-34" aria-hidden="true" tabindex="-1"></a><span class="st">"""</span>).df()</span>
+<span id="cb21-35"><a href="#cb21-35" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(ptm)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>  unit   n_decl    fob_busd
+0    U  3249802   70.930569
+1   KG  2690870  177.182290
+2   M2   216309    4.155249
+3   2U    63535    0.761506
+4    L    30630    0.681352
+5   M3    17718    0.574495 
+
+  months_observed  n_triples  fob_busd
+0           12-23      27229      12.1
+1      24+ months      32166     152.2
+2            6-11      41984       6.9
+3              &lt;6     422681       9.9 
+
+   firm_product_months_multi_dest  firms_multi_dest  all_firm_product_months
+0                          504924              6935                  1796014</code></pre>
+</div>
+</div></div>
+<div id="9808a4a5" class="cell markdown">
+<p>Units: 51% of declaration are per item, and the rest are declared through per kg. Every declaration also records net weight, whatever unit it was declared in. This will allow me to compute USD per net kg for everything, and USD per declared unit as a robustness check</p>
+<p>Panel depth: 32,166 firm x product x desitation combinations appear in 24 or more months, and they account for about $152B of about $181B of non commodity export value in the years with firm id. Trades that matter are highly repeated</p>
+<p>Pricing to market: 505k firm product months involve shipping the same product to 2+ countries in the same month, across 6935 firms.</p>
+<p>Over 84% of non commodity export value comes from 32k firm x product x destination relationships observed for 24+ months and 6935 firms sell the same product to multiple destinations in the same month (505k cases), which is enough to estimate firm level pricing to market</p>
+</div>
+<div class="cell-container"><div class="cell-decorator"><pre>In [14]:</pre></div><div id="cell-fig-puzzle" class="cell" data-execution_count="14">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>m <span class="op">=</span> con.execute(<span class="st">"""</span></span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a><span class="st">    SELECT year, month,</span></span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a><span class="st">           sum(FOBDOL) FILTER (WHERE substr(POSAR,1,2) NOT IN ('27','71')) / 1e9 AS non_commodity,</span></span>
+<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a><span class="st">           median(FOBPES / FOBDOL) AS fx</span></span>
+<span id="cb23-5"><a href="#cb23-5" aria-hidden="true" tabindex="-1"></a><span class="st">    FROM expo WHERE FOBDOL &gt; 0</span></span>
+<span id="cb23-6"><a href="#cb23-6" aria-hidden="true" tabindex="-1"></a><span class="st">    GROUP BY year, month ORDER BY year, month</span></span>
+<span id="cb23-7"><a href="#cb23-7" aria-hidden="true" tabindex="-1"></a><span class="st">"""</span>).df()</span>
+<span id="cb23-8"><a href="#cb23-8" aria-hidden="true" tabindex="-1"></a>m[<span class="st">"date"</span>] <span class="op">=</span> pd.to_datetime(<span class="bu">dict</span>(year<span class="op">=</span>m.year, month<span class="op">=</span>m.month, day<span class="op">=</span><span class="dv">1</span>))</span>
+<span id="cb23-9"><a href="#cb23-9" aria-hidden="true" tabindex="-1"></a>c0, c1 <span class="op">=</span> pd.Timestamp(<span class="st">"2014-07-01"</span>), pd.Timestamp(<span class="st">"2016-02-01"</span>)</span>
+<span id="cb23-10"><a href="#cb23-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb23-11"><a href="#cb23-11" aria-hidden="true" tabindex="-1"></a>fig, (a1, a2) <span class="op">=</span> plt.subplots(<span class="dv">2</span>, <span class="dv">1</span>, figsize<span class="op">=</span>(<span class="fl">8.5</span>, <span class="fl">5.4</span>), sharex<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb23-12"><a href="#cb23-12" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> a <span class="kw">in</span> (a1, a2):</span>
+<span id="cb23-13"><a href="#cb23-13" aria-hidden="true" tabindex="-1"></a>    a.axvspan(c0, c1, color<span class="op">=</span>SHADE, zorder<span class="op">=</span><span class="dv">0</span>)<span class="op">;</span> a.grid(axis<span class="op">=</span><span class="st">"x"</span>, visible<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb23-14"><a href="#cb23-14" aria-hidden="true" tabindex="-1"></a>a1.plot(m.date, m.non_commodity, color<span class="op">=</span>GREEN, lw<span class="op">=</span><span class="fl">2.8</span>)</span>
+<span id="cb23-15"><a href="#cb23-15" aria-hidden="true" tabindex="-1"></a>a1.set_ylim(<span class="fl">0.6</span>, <span class="fl">3.0</span>)<span class="op">;</span> a1.set_ylabel(<span class="st">"US$ billions</span><span class="ch">\n</span><span class="st">per month"</span>, color<span class="op">=</span>MUTED)</span>
+<span id="cb23-16"><a href="#cb23-16" aria-hidden="true" tabindex="-1"></a>a1.text(pd.Timestamp(<span class="st">"2016-05-01"</span>), <span class="fl">2.55</span>, <span class="st">"Non-commodity exports:</span><span class="ch">\n</span><span class="st">flat for 5+ years"</span>, color<span class="op">=</span>NAVY,</span>
+<span id="cb23-17"><a href="#cb23-17" aria-hidden="true" tabindex="-1"></a>        fontsize<span class="op">=</span><span class="dv">14</span>, fontweight<span class="op">=</span><span class="st">"bold"</span>, va<span class="op">=</span><span class="st">"center"</span>)</span>
+<span id="cb23-18"><a href="#cb23-18" aria-hidden="true" tabindex="-1"></a>a1.text(c0 <span class="op">+</span> (c1 <span class="op">-</span> c0) <span class="op">/</span> <span class="dv">2</span>, <span class="fl">2.85</span>, <span class="st">"Peso</span><span class="ch">\n</span><span class="st">collapse"</span>, ha<span class="op">=</span><span class="st">"center"</span>, va<span class="op">=</span><span class="st">"top"</span>, color<span class="op">=</span>MUTED, fontsize<span class="op">=</span><span class="dv">12</span>)</span>
+<span id="cb23-19"><a href="#cb23-19" aria-hidden="true" tabindex="-1"></a>a2.plot(m.date, m.fx, color<span class="op">=</span>BLUE, lw<span class="op">=</span><span class="fl">2.8</span>)</span>
+<span id="cb23-20"><a href="#cb23-20" aria-hidden="true" tabindex="-1"></a>a2.set_ylim(<span class="dv">1500</span>, <span class="dv">5300</span>)<span class="op">;</span> a2.set_ylabel(<span class="st">"Pesos per</span><span class="ch">\n</span><span class="st">US dollar"</span>, color<span class="op">=</span>MUTED)</span>
+<span id="cb23-21"><a href="#cb23-21" aria-hidden="true" tabindex="-1"></a>a2.text(pd.Timestamp(<span class="st">"2012-03-01"</span>), <span class="dv">4700</span>, <span class="st">"Higher = weaker peso"</span>, color<span class="op">=</span>NAVY, fontsize<span class="op">=</span><span class="dv">14</span>, fontweight<span class="op">=</span><span class="st">"bold"</span>)</span>
+<span id="cb23-22"><a href="#cb23-22" aria-hidden="true" tabindex="-1"></a>a2.annotate(<span class="st">"~1,900 → ~3,000</span><span class="ch">\n</span><span class="st">(peso loses ~40%)"</span>, xy<span class="op">=</span>(pd.Timestamp(<span class="st">"2015-09-01"</span>), <span class="dv">3000</span>),</span>
+<span id="cb23-23"><a href="#cb23-23" aria-hidden="true" tabindex="-1"></a>            xytext<span class="op">=</span>(pd.Timestamp(<span class="st">"2017-01-01"</span>), <span class="dv">2050</span>), fontsize<span class="op">=</span><span class="dv">13</span>, color<span class="op">=</span>NAVY,</span>
+<span id="cb23-24"><a href="#cb23-24" aria-hidden="true" tabindex="-1"></a>            arrowprops<span class="op">=</span><span class="bu">dict</span>(arrowstyle<span class="op">=</span><span class="st">"-&gt;"</span>, color<span class="op">=</span>MUTED))</span>
+<span id="cb23-25"><a href="#cb23-25" aria-hidden="true" tabindex="-1"></a>fig.tight_layout()<span class="op">;</span> fig.savefig(<span class="st">"figures/fig_puzzle.png"</span>)<span class="op">;</span> plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div id="fig-puzzle" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-puzzle-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca" class="">
+<a href="01_ingest_eda_files/figure-html/fig-puzzle-output-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="Figure&nbsp;1: Non-commodity exports stayed flat for five years after the 2014–15 peso collapse."><img src="01_ingest_eda_files/figure-html/fig-puzzle-output-1.png" class="img-fluid figure-img"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-puzzle-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1: Non-commodity exports stayed flat for five years after the 2014–15 peso collapse.
+</figcaption>
+</figure>
+</div>
+</div>
+</div></div>
+<div class="cell-container"><div class="cell-decorator"><pre>In [15]:</pre></div><div id="cell-fig-commodities" class="cell" data-execution_count="15">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb24"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a>groups <span class="op">=</span> con.execute(<span class="st">"""</span></span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a><span class="st">    SELECT CASE substr(POSAR,1,2) WHEN '27' THEN 'Oil &amp; coal' WHEN '71' THEN 'Gold'</span></span>
+<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a><span class="st">                WHEN '09' THEN 'Coffee' WHEN '06' THEN 'Flowers' WHEN '08' THEN 'Fruit'</span></span>
+<span id="cb24-4"><a href="#cb24-4" aria-hidden="true" tabindex="-1"></a><span class="st">                ELSE 'Everything else' END AS grp,</span></span>
+<span id="cb24-5"><a href="#cb24-5" aria-hidden="true" tabindex="-1"></a><span class="st">           sum(FOBDOL) AS fob, count(*) AS n</span></span>
+<span id="cb24-6"><a href="#cb24-6" aria-hidden="true" tabindex="-1"></a><span class="st">    FROM expo GROUP BY grp</span></span>
+<span id="cb24-7"><a href="#cb24-7" aria-hidden="true" tabindex="-1"></a><span class="st">"""</span>).df()</span>
+<span id="cb24-8"><a href="#cb24-8" aria-hidden="true" tabindex="-1"></a>groups[<span class="st">"Share of export value"</span>] <span class="op">=</span> groups.fob <span class="op">/</span> groups.fob.<span class="bu">sum</span>()</span>
+<span id="cb24-9"><a href="#cb24-9" aria-hidden="true" tabindex="-1"></a>groups[<span class="st">"Share of declarations"</span>] <span class="op">=</span> groups.n <span class="op">/</span> groups.n.<span class="bu">sum</span>()</span>
+<span id="cb24-10"><a href="#cb24-10" aria-hidden="true" tabindex="-1"></a>groups <span class="op">=</span> groups.set_index(<span class="st">"grp"</span>).sort_values(<span class="st">"Share of export value"</span>)</span>
+<span id="cb24-11"><a href="#cb24-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb24-12"><a href="#cb24-12" aria-hidden="true" tabindex="-1"></a>ax <span class="op">=</span> groups[[<span class="st">"Share of export value"</span>, <span class="st">"Share of declarations"</span>]].plot.barh(</span>
+<span id="cb24-13"><a href="#cb24-13" aria-hidden="true" tabindex="-1"></a>    figsize<span class="op">=</span>(<span class="fl">8.5</span>, <span class="fl">4.2</span>), color<span class="op">=</span>[BLUE, GREEN], width<span class="op">=</span><span class="fl">0.75</span>, edgecolor<span class="op">=</span><span class="st">"white"</span>, linewidth<span class="op">=</span><span class="dv">2</span>)</span>
+<span id="cb24-14"><a href="#cb24-14" aria-hidden="true" tabindex="-1"></a>ax.xaxis.set_major_formatter(plt.FuncFormatter(<span class="kw">lambda</span> v, _: <span class="ss">f"</span><span class="sc">{</span>v<span class="sc">:.0%}</span><span class="ss">"</span>))</span>
+<span id="cb24-15"><a href="#cb24-15" aria-hidden="true" tabindex="-1"></a>ax.set_xlabel(<span class="st">""</span>)<span class="op">;</span> ax.set_ylabel(<span class="st">""</span>)<span class="op">;</span> ax.grid(axis<span class="op">=</span><span class="st">"y"</span>, visible<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb24-16"><a href="#cb24-16" aria-hidden="true" tabindex="-1"></a>ax.legend(loc<span class="op">=</span><span class="st">"lower right"</span>)</span>
+<span id="cb24-17"><a href="#cb24-17" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()<span class="op">;</span> plt.savefig(<span class="st">"figures/fig_commodities.png"</span>)<span class="op">;</span> plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div id="fig-commodities" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-commodities-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca" class="">
+<a href="01_ingest_eda_files/figure-html/fig-commodities-output-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-2" title="Figure&nbsp;2: Oil, coal and gold dominate export value but are a tiny share of declarations."><img src="01_ingest_eda_files/figure-html/fig-commodities-output-1.png" class="img-fluid figure-img"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-commodities-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;2: Oil, coal and gold dominate export value but are a tiny share of declarations.
+</figcaption>
+</figure>
+</div>
+</div>
+</div></div>
+     </main>
+<!-- /main column -->  <script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>  </div> <!-- /content -->  <script>var lightboxQuarto = GLightbox({"closeEffect":"zoom","descPosition":"bottom","loop":false,"openEffect":"zoom","selector":".lightbox"});
+(function() {
+  let previousOnload = window.onload;
+  window.onload = () => {
+    if (previousOnload) {
+      previousOnload();
+    }
+    lightboxQuarto.on('slide_before_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      const href = trigger.getAttribute('href');
+      if (href !== null) {
+        const imgEl = window.document.querySelector(`a[href="${href}"] img`);
+        if (imgEl !== null) {
+          const srcAttr = imgEl.getAttribute("src");
+          if (srcAttr && srcAttr.startsWith("data:")) {
+            slideConfig.href = srcAttr;
+          }
+        }
+      } 
+    });
+  
+    lightboxQuarto.on('slide_after_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(slideNode);
+      }
+    });
+  
+  };
+  
+})();
+          </script> 
+  
+</body></html>
