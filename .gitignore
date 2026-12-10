@@ -4,4 +4,4 @@
 *.dta
 *.sav
 *.zip
-data/
+data/!results/*.csv
