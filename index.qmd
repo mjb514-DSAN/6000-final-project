@@ -6,13 +6,168 @@ author:
       - name: Georgetown University
 date: last-modified
 abstract: |
-  Placeholder abstract.
+  TODO: 4–5 sentences. Question, data, method, headline result (≈0.77 pass-through; keep gains/pass on losses; tariff mostly paid by US buyers).
 ---
 
 ## Introduction
 
-This is a test paragraph.
+
+During the span of 2014 to 2016, the Colombian peso lost nearly 40% of its value against the U.S. dollar (@fig-puzzle). 
+Textbook economics predicts that a weaker currency should boost exports because Colombian goods become cheaper for foreign buyers, so foreign buyers would buy more.
+Instead, they stayed flat for more than five years.
 
 {{< embed notebooks/01_ingest_eda.ipynb#fig-puzzle >}}
 
-As @fig-puzzle shows, non-commodity exports stayed flat after the peso collapse.
+What kept export volumes flat through such a large depreciation?
+Between Colombian exporters and the foreign buyers, who captured the gains and bore the costs of the currency movement?
+The answer to this question matters beyond Colombia as central banks and governments often use a weaker currency to make exports more competitive, but that only works if exporters actually pass the savings on to foreign buyers.
+
+This project asks how Colombian exporters respond to exchange rate movements. Following the pricing to market literature [@krugman1987; @knetter1989], I ask two questions. How much of a currency movement shows up in an exporter's peso price, and does the same firm price the same product differently across destinations whose currencies moved differently?
+To do this, I use Colombian customs export declarations from 2012 to 2025 (6.4 million records), matched to monthly exchange rates for every destination country.
+I clean, link, and aggregate the data with a distributed Spark pipeline on AWS and estimate pass-through on 2.3 million month to month price changes.
+
+The answer is that exporters choose to protect their peso margins rather than cut foreign prices to win more sales.
+When the buyer's currency moves 1%, exporters' peso prices move about 0.77%, meaning that foreign buyers' prices barely change. 
+This explains why volumes did not respond.
+The response also differs by direction of the move. When the peso weakens, exporters keep nearly the entire gain, but when it strengthens, they pass most of the cost on to the foreign buyers.
+The same pattern appears with the 10% U.S. tariff in 2025, which U.S. buyers mostly absorbed.
+
+## Data
+
+This project uses customs data from Colombia's national statistics agency (DANE). This data includes export customs records, and was provided through the course S3 bucket. 
+It features 167 monthly CSV files from January 2012 to December 2025 (December 2024 was missing), and is 919 MB in total.
+Each row features one export declaration. Some of the key variables used in this project were date, destination country, a 10 digit product code, net weight (kg), FOB values in U.S. dollars and pesos, and the exporting firm's ID.
+However, firms' IDs were only present until October 2022, so all firm level analysis runs through October 2022.
+The tariff extension, which does not need firm IDs, uses the product-level data through 2025.
+Combined, the files contain 6.37 million declarations.
+
+To gather exchange rate information for analysis, I used the Bank for International Settlements exchange rate data. This provided monthly average exchange rates for 192 countries of the country's local currency per USD.
+To calculate the cross rate of pesos per unit of the buyer's currency, I calculated:
+$$
+\text{pesos per unit of buyer's currency} = \frac{\text{pesos per USD}}{\text{buyer's currency per USD}}
+$$
+Economies that use the U.S. dollar are not in the BIS data, so I assign them 1 dollar per dollar.
+After these calculations, 99.45% of non-commodity export value matched to a rate.
+Additionally, I used the World Bank to gather data on the distance from Bogota to each country's capital and GDP per capita data. This is used in the quality sorting extension of this project.
+
+In terms of data quality, there were a few issues that I resolved before analysis. First, the data came in three different file formats (comma vs semicolon delimiters, different number formats).
+There were also 105 corrupted peso values, with some being nearly 10 million times too large. These values were all set to missing.
+Another issue that I faced was inconsistent country codes. From 2022-2024, about 54,000 declarations used the wrong country code (Venezuela labeled as the U.S. Virgin Islands...).
+The numeric country code remained correct, so I built a numeric to country reference from 2012-2021, when both codes agreed, and used it to recode 2022-2024.
+Lastly, Venezuela was excluded from regressions due to their hyperinflation and redenominations.
+
+I focus my analysis on non-commodity exports. This means that commodities such as oil, coal, and gold were removed from analysis because their prices are set on world markets so Colombian exporters have little control over them.
+These three commodities accounted for nearly 60% of total export value across the time period, but were under 2% of all declarations (@fig-commodities).
+
+{{< embed notebooks/01_ingest_eda.ipynb#fig-commodities >}}
+
+Products are declared in different units, but every declaration records a net weight, so to keep it consistent I use a unit value of U.S. dollars per net kilogram of a product.
+There are 32,166 firm x product x destination relationships that appear in 24+ months, capturing 84% of non-commodity value in the years with firm IDs.
+Additionally, 6,935 firms ship the same product to multiple countries in the same month. 
+The large presence of these relationships is what makes the within-firm comparisons possible.
+
+## Pipeline and Scalability
+
+The raw data are large, messy, and stored in the cloud. So, I built a pipeline to read them once, store them efficiently, and do heavy work in parallel.
+Each piece can scale if more years or countries are added to the data.
+
+Raw CSVs sit in S3. Each file is read with Python (boto3 and Polars), standardized across the three formats, and written as one compressed Parquet file per year back to S3.
+This turned the 919 MB of CSV into 168 MB of Parquet, about 5 times smaller, and it has consistent column types.
+I chose Parquet because it is columnar, so queries read only the columns they need instead of row to row, it compresses the data, and it's typed so there's no re-parsing the number formats every time.
+The EDA ran as SQL with DuckDB directly on the Parquet files in S3, without downloading them.
+
+I use a standalone Spark 4.1 cluster on EC2, with one master and two workers (4 cores total). They read from S3 through the `s3a` connector.
+Because the workers don't share my notebook's Python environment, I wrote small lookup tables to S3 that were read by Spark rather than created in Python.
+
+The pipeline runs the following process:
+1. Fix country codes and join each declaration to its monthly cross rate.
+2. Aggregate 6.37M declarations into a 3.66M row firm x product x destination x month panel. This is written to S3 and partitioned by year.
+3. Flag outliers with Tukey fences on log unit value within each product-year, using 1.5xIQR and 3xIQR (used as a robustness check).
+4. Compute month to month changes with a window function. This produces 2.33M price changes.
+5. Build the quality sorting and tariff tables
+
+The main regression runs in Spark MLlib on the full 2.26M changes, excluding Venezuela.
+I used Spark's exact solver, its iterative L-BFGS solver, and statsmodels on one machine, and they all agree to six decimal places.
+I randomly sampled 1%, 5%, and 20% of the data, and they give a beta between 0.64 and 0.79, compared with 0.77 on the full data, so using the full data is important (@fig-sample-size).
+Because of the smaller size of the data, one machine was faster because of Spark's fixed overhead (@fig-runtime).
+However, Spark is important to use here because of the pipeline (mentioned above), and it would scale as the data grows, while a single machine would eventually run out of memory.
+MLlib doesn't compute clustered standard errors, so after Spark builds the tables, the final estimates with firm clustered standard errors are computed in statsmodels on the price-change table, which is much smaller.
+
+{{< embed notebooks/02_spark_and_analysis.ipynb#fig-sample-size >}}
+
+{{< embed notebooks/02_spark_and_analysis.ipynb#fig-runtime >}}
+
+## Method
+
+For each firm, product, and destination, I compare the price in one shipment month with the price in that relationship's previous shipment month (up to 12 months earlier).
+I then regress the change in the exporter's peso price on the change in the exchange rate:
+
+$$
+\Delta \log p^{COP}_{fpdt} = \alpha + \beta \, \Delta \log e_{dt} + \varepsilon_{fpdt}
+$$
+
+$p^{COP}_{fpdt}$ is firm $f$'s unit value for product $p$ shipped to destination $d$ in month $t$, converted to pesos,
+and $e_{dt}$ is the number of pesos per unit of destination $d$'s currency.
+Because both variables are in logs, beta measures the percentage change in the peso price for a 1% change in the exchange rate.
+
+Beta represents how a currency movement is split between the exporter and the buyer.
+For example, if the buyer's currency strengthens by 10% against the peso:
+
+- beta = 1 means the exporter raises its peso price by 10%, so the price the buyer pays in its own currency doesn't change, and the exporter keeps the entire gain.
+- beta = 0 means the peso price stays the same, so the buyer's price falls by 10%, and the buyer gets the entire gain.
+
+A higher beta means exporters absorb more of the exchange rate change into their margins and less reaches foreign buyers.
+
+I estimate several specifiations.
+
+**Spec 1 (pooled)** has all 2.26M changes, estimated both unweighted and weighted by shipment value
+. This means that large trade relationships count more. 
+I also use the same regression with the change in log kilograms to estimate volume changes.
+
+**Spec 2 (pricing to market)** compares the same firm x product x month across destinations whose currencies moved differently, by demeaning within firm x product x month. 
+This removes anything common to the firm that month, such as input costs, leaving only destination specific pricing.
+It uses 1.46M changes from 4,367 firms that ship one product to multiple destinations in a month.
+
+To compare **asymmetry** between depreciations and appreciations, I ran spec 1 separately for depreciations and appreciations.
+
+Because on firm's price changes aren't independent of each other, I clustered standard errors by firm. 
+Additionally, for robustness checks, I used consecutive months only, the 3xIQR outlier rule, and compared results by sector.
+
+
+## Results
+
+TODO: Main results.
+
+{{< embed notebooks/02_spark_and_analysis.ipynb#fig-main >}}
+
+TODO: Asymmetry.
+
+{{< embed notebooks/02_spark_and_analysis.ipynb#fig-asymmetry >}}
+
+TODO: Sectors, robustness (gap = 1, 3×IQR).
+
+{{< embed notebooks/02_spark_and_analysis.ipynb#fig-sectors >}}
+
+## Extensions
+
+### Quality sorting
+
+TODO: Same firm/product/year, farther or richer destinations don't pay more per kg.
+
+### The 2025 US tariff
+
+TODO: Design, result, interpretation.
+
+{{< embed notebooks/02_spark_and_analysis.ipynb#fig-tariff >}}
+
+## Limitations
+
+TODO: Unit values ≠ list prices; firm IDs end 2022; cost channel in Spec 1; low R²; tariff window short.
+
+## Conclusion
+
+TODO: Exporters protect their peso margins.
+
+## References
+
+TODO
