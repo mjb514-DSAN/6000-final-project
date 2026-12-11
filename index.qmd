@@ -42,14 +42,14 @@ The same pattern appears with the 10% U.S. tariff in 2025, which U.S. buyers mos
 
 ## Data
 
-This project uses customs data from Colombia's national statistics agency (DANE) [@dane_exports]. This data includes export customs records, and was provided through the course S3 bucket. 
+This project uses customs data from Colombia's national statistics agency (DANE) [-@dane_exports]. This data includes export customs records, and was provided through the course S3 bucket. 
 It features 167 monthly CSV files from January 2012 to December 2025 (December 2024 was missing), and is 919 MB in total.
 Each row features one export declaration. Some of the key variables used in this project were date, destination country, a 10 digit product code, net weight (kg), FOB values in U.S. dollars and pesos, and the exporting firm's ID.
 However, firms' IDs were only present until October 2022, so all firm level analysis runs through October 2022.
 The tariff extension, which does not need firm IDs, uses the product-level data through 2025.
 Combined, the files contain 6.37 million declarations.
 
-To gather exchange rate information for analysis, I used the Bank for International Settlements [@bis_xru] exchange rate data. This provided monthly average exchange rates for 192 countries of the country's local currency per USD.
+To gather exchange rate information for analysis, I used the Bank for International Settlements [-@bis_xru] exchange rate data. This provided monthly average exchange rates for 192 countries of the country's local currency per USD.
 To calculate the cross rate of pesos per unit of the buyer's currency, I calculated:
 $$
 \text{pesos per unit of buyer's currency} = \frac{\text{pesos per USD}}{\text{buyer's currency per USD}}
@@ -88,6 +88,7 @@ I use a standalone Spark 4.1 cluster on EC2, with one master and two workers (4 
 Because the workers don't share my notebook's Python environment, I wrote small lookup tables to S3 that were read by Spark rather than created in Python.
 
 The pipeline runs the following process:
+
 1. Fix country codes and join each declaration to its monthly cross rate.
 2. Aggregate 6.37M declarations into a 3.66M row firm x product x destination x month panel. This is written to S3 and partitioned by year.
 3. Flag outliers with Tukey fences on log unit value within each product-year, using 1.5xIQR and 3xIQR (used as a robustness check).
@@ -126,7 +127,7 @@ For example, if the buyer's currency strengthens by 10% against the peso:
 
 A higher beta means exporters absorb more of the exchange rate change into their margins and less reaches foreign buyers.
 
-I estimate several specifiations.
+I estimate several specifications.
 
 **Spec 1 (pooled)** has all 2.26M changes, estimated both unweighted and weighted by shipment value
 . This means that large trade relationships count more. 
@@ -184,7 +185,7 @@ Exporters protect their peso margins in both directions, leaving buyers with the
 Most sectors are between 0.65 and 0.86. However, some sectors behave far differently. (@fig-sectors)
 Machinery and electrical produces a $\beta$ = 1.09, meaning the buyer's price stays stable.
 On the other hand, iron and steel have a $\beta$ = 0.40 and palm oil has a $\beta$ = 0.45.
-These are the two lowest $\beta$ sectors
+These are the two lowest $\beta$ sectors.
 These are commodity-like goods priced in U.S. dollars on world markets, so their peso prices follow the dollar rather than the buyer's currency.
 
 {{< embed notebooks/02_spark_and_analysis.ipynb#fig-sectors >}}
@@ -211,7 +212,7 @@ For the value-weighted regression, distance $\beta$ = -0.010 (with a 95% CI of [
 Every estimate is about zero, and all the intervals include zero.
 This means that firms charge the same price per kilogram everywhere, which supports interpreting the spec 2 result as pricing to market rather than as quality differences.
 
-### The 2025 US tariff
+### The 2025 U.S. tariff
 The U.S. imposed a 10% tariff on Colombian goods starting April 2025. Agricultural goods were exempted on November 13.
 Because of this, I end the tariff window in October 2025.
 To analyze the tariffs, I use product-level data from 2023 to October 2025.
@@ -233,12 +234,12 @@ This is the same margin protecting behavior as with currency moves found earlier
 {{< embed notebooks/02_spark_and_analysis.ipynb#fig-tariff >}}
 
 ## Limitations
-There are a few limitation to this research, including:
+There are a few limitations to this research, including:
 
 - Firm IDs end in October of 2022. The firm level results cover 2012-2022, and the tariff analysis has to use product level data.
 - Spec 1 can't separate pricing from costs. A weaker peso also raises the cost of imported inputs, which can push peso prices up.
-Spec 2 addressess this by comparing destinations within the same firm and month.
-- The analysis uses monthly averages because of exchange rates. Exporters may set prices at a contract date which adds noise and may bias $\beta$ toward zero.
+Spec 2 addresess this by comparing destinations within the same firm and month.
+- Exchange rates are monthly averages, while exporters may set prices at a contract date which adds noise and may bias $\beta$ toward zero.
 - The tariff window is short, only covering about seven months.
 
 ## Conclusion
