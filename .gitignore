@@ -9,3 +9,6 @@ data/
 
 /.quarto/
 **/*.quarto_ipynb
+
+_manuscript/
+.quarto/

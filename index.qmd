@@ -5,8 +5,16 @@ author:
     affiliations:
       - name: Georgetown University
 date: last-modified
+bibliography: references.bib
 abstract: |
-  TODO: 4–5 sentences. Question, data, method, headline result (≈0.77 pass-through; keep gains/pass on losses; tariff mostly paid by US buyers).
+  During the span of 2014 to 2016, the Colombian peso lost nearly 40% of its value against the U.S. dollar, but non-commodity export volume stayed flat.
+  This analysis uses 6.4 million customs declarations, BIS exchange rates, a Spark pipeline, and pass-through regressions.
+  It finds that when the peso moves by 10%, exporters change the peso price by 7.7%.
+  However, it is different for appreciations and depreciations.
+  When the peso weakens by 10%, exporters raise the peso price by 9.5%.
+  On the other hand, when the peso strengthens by 10%, exporters only lower the peso price by 2%.
+  U.S. buyers absorbed most of the 2025 U.S. tariff.
+  Overall, exporters protect peso margins, and a weaker currency is a weak export tool.
 ---
 
 ## Introduction
@@ -34,21 +42,21 @@ The same pattern appears with the 10% U.S. tariff in 2025, which U.S. buyers mos
 
 ## Data
 
-This project uses customs data from Colombia's national statistics agency (DANE). This data includes export customs records, and was provided through the course S3 bucket. 
+This project uses customs data from Colombia's national statistics agency (DANE) [@dane_exports]. This data includes export customs records, and was provided through the course S3 bucket. 
 It features 167 monthly CSV files from January 2012 to December 2025 (December 2024 was missing), and is 919 MB in total.
 Each row features one export declaration. Some of the key variables used in this project were date, destination country, a 10 digit product code, net weight (kg), FOB values in U.S. dollars and pesos, and the exporting firm's ID.
 However, firms' IDs were only present until October 2022, so all firm level analysis runs through October 2022.
 The tariff extension, which does not need firm IDs, uses the product-level data through 2025.
 Combined, the files contain 6.37 million declarations.
 
-To gather exchange rate information for analysis, I used the Bank for International Settlements exchange rate data. This provided monthly average exchange rates for 192 countries of the country's local currency per USD.
+To gather exchange rate information for analysis, I used the Bank for International Settlements [@bis_xru] exchange rate data. This provided monthly average exchange rates for 192 countries of the country's local currency per USD.
 To calculate the cross rate of pesos per unit of the buyer's currency, I calculated:
 $$
 \text{pesos per unit of buyer's currency} = \frac{\text{pesos per USD}}{\text{buyer's currency per USD}}
 $$
 Economies that use the U.S. dollar are not in the BIS data, so I assign them 1 dollar per dollar.
 After these calculations, 99.45% of non-commodity export value matched to a rate.
-Additionally, I used the World Bank to gather data on the distance from Bogota to each country's capital and GDP per capita data. This is used in the quality sorting extension of this project.
+Additionally, I used the World Bank to gather data on the distance from Bogota to each country's capital and GDP per capita data [@worldbank_gdp]. This is used in the quality sorting extension of this project.
 
 In terms of data quality, there were a few issues that I resolved before analysis. First, the data came in three different file formats (comma vs semicolon delimiters, different number formats).
 There were also 105 corrupted peso values, with some being nearly 10 million times too large. These values were all set to missing.
@@ -130,44 +138,123 @@ It uses 1.46M changes from 4,367 firms that ship one product to multiple destina
 
 To compare **asymmetry** between depreciations and appreciations, I ran spec 1 separately for depreciations and appreciations.
 
-Because on firm's price changes aren't independent of each other, I clustered standard errors by firm. 
+Because one firm's price changes aren't independent of each other, I clustered standard errors by firm. 
 Additionally, for robustness checks, I used consecutive months only, the 3xIQR outlier rule, and compared results by sector.
-
 
 ## Results
 
-TODO: Main results.
+The following table includes the main estimates of the regressions:
+
+| Specification | $\beta$ | 95% CI | Firms |
+|---|---|---|---|
+| Spec 1: price, unweighted | 0.785 | [0.746, 0.824] | 14,082 |
+| Spec 1: price, value-weighted | 0.769 | [0.710, 0.829] | 14,082 |
+| Spec 1: price, consecutive months | 0.848 | [0.802, 0.895] | |
+| Spec 1: volume (kg), unweighted | 0.134 | [0.066, 0.203] | 14,082 |
+| Spec 2: pricing to market, unweighted | 0.451 | [0.384, 0.518] | 4,367 |
+| Spec 2: pricing to market, value-weighted | 0.308 | [0.229, 0.387] | 4,367 |
+
+: Pass-through estimates with firm-clustered 95% confidence intervals. {#tbl-main}
+
+### Spec 1 and 2 
+Spec 1 produces a $\beta$ of 0.77. This means that when the peso moves by 10%, peso prices change by 7.7% to match that move, and the buyer's price only moves by about 2.3% (@fig-main).
+For volume, when the exchange rate moves by 10%, then kilos shipped only changes by 1.3%. 
+Because buyers barely saw lower prices, they barely bought more, which answers the puzzle from the introduction.
+
+For spec 2, pricing to market, $\beta$ is between 0.31-0.45. 
+This indicates that the same firm charges different markets differently depending on how each currency moved.
+$\beta$ is smaller than spec 1 because part of the pooled response reflects changes common to all of a firm's destinations, such as input costs, which spec 2 removes.
+The value weighted $\beta$ being less than the unweighted beta means large relationships adjust less by destination.
 
 {{< embed notebooks/02_spark_and_analysis.ipynb#fig-main >}}
 
-TODO: Asymmetry.
+### Asymmetry
+For the peso weakening only regression, $\beta$ = 0.95 (95% CI: 0.87-1.03) (@fig-asymmetry). 
+This means that when the peso weakens by 10%, exporters raise their peso price by 9.5%, keeping nearly the entire gain.
+As a result, buyers see nearly no discount.
+
+For the peso strengthening only regression, $\beta$ = 0.20 (95% CI: 0.06-0.34) (@fig-asymmetry).
+This means that when the peso strengthens by 10%, peso prices only fall by 2%, and buyers' prices rise by about 8%.
+The confidence intervals between weakening and strengthening don't overlap, meaning that exporters clearly react differently based on the way that the exchange rate moves.
+Exporters protect their peso margins in both directions, leaving buyers with the cost when the peso strengthens and with very little discount when the peso weakens.
 
 {{< embed notebooks/02_spark_and_analysis.ipynb#fig-asymmetry >}}
 
-TODO: Sectors, robustness (gap = 1, 3×IQR).
+### Sectors 
+Most sectors are between 0.65 and 0.86. However, some sectors behave far differently. (@fig-sectors)
+Machinery and electrical produces a $\beta$ = 1.09, meaning the buyer's price stays stable.
+On the other hand, iron and steel have a $\beta$ = 0.40 and palm oil has a $\beta$ = 0.45.
+These are the two lowest $\beta$ sectors
+These are commodity-like goods priced in U.S. dollars on world markets, so their peso prices follow the dollar rather than the buyer's currency.
 
 {{< embed notebooks/02_spark_and_analysis.ipynb#fig-sectors >}}
 
+### Robustness
+To run robustness checks, I examined pricing changes over consecutive months only and used the 3xIQR outlier rule to compare how results changed.
+For the consecutive months only regression, $\beta$ was 0.85 which is slightly higher than the 0.77.
+For the 3xIQR outlier rule, every estimate moves by 0.02 or less.
+This means that the results don't depend on the trimming rule or on gaps between shipments.
+
 ## Extensions
+After these results, I had two more extensions of this project that I wanted to analyze.
+First, understanding if exporters charge farther or richer destinations more per kilogram for the same product.
+Second, how did Colombian exporters respond to the U.S. tariff in April of 2025.
 
 ### Quality sorting
-
-TODO: Same firm/product/year, farther or richer destinations don't pay more per kg.
+I wanted to assess if exporters charged farther or richer destinations more per kilogram of the same product. 
+To do this, I used firm x product x destination x year data, aggregated to the year to smooth out noise from small shipments.
+I regressed log unit value on log distance and log GDP per capita. 
+The comparison is always the same firm selling the same product in the same year to different destinations. 
+There were 616,869 observations, 8,537 firms, and I used firm clustered standard errors.
+For the unweighted regression, distance $\beta$ = 0.002 (95% CI of [-0.014, 0.018]), and income $\beta$ = 0.002 (95% CI of [-0.006, 0.010]).
+For the value-weighted regression, distance $\beta$ = -0.010 (with a 95% CI of [-0.027, 0.008]), and income $\beta$ = 0.013 (95% CI of [-0.003, 0.028]).
+Every estimate is about zero, and all the intervals include zero.
+This means that firms charge the same price per kilogram everywhere, which supports interpreting the spec 2 result as pricing to market rather than as quality differences.
 
 ### The 2025 US tariff
+The U.S. imposed a 10% tariff on Colombian goods starting April 2025. Agricultural goods were exempted on November 13.
+Because of this, I end the tariff window in October 2025.
+To analyze the tariffs, I use product-level data from 2023 to October 2025.
+For each product and month, I compare the price to the U.S. with the average price of the same product to other destinations, before and after April.
+I use product fixed effects and standard errors clustered by product.
+The data features 30,244 product-months and 2,515 products.
+These are FOB prices, which is the exporter's price before the tariff. 
+If exporters absorbed the tariff, then their U.S. FOB price would fall by about 10% relative to other markets.
+If U.S. buyers paid it, then the gap wouldn't change.
+The analysis concluded the following:
 
-TODO: Design, result, interpretation.
+- U.S. price gap: −3.2% [−6.5%, +0.05%] unweighted, −1.7% [−7.3%, +3.9%] value-weighted
+- U.S. volume gap: +4.6% [−2.2%, +11.3%], not significant
+
+The full absorption benchmark of -10% lies outside both confidence intervals. This means that exporters did not fully absorb the tariff.
+At most, exporters absorbed about a third of the tariff. U.S. buyers paid most of the tariff, and volume didn't fall.
+This is the same margin protecting behavior as with currency moves found earlier.
 
 {{< embed notebooks/02_spark_and_analysis.ipynb#fig-tariff >}}
 
 ## Limitations
+There are a few limitation to this research, including:
 
-TODO: Unit values ≠ list prices; firm IDs end 2022; cost channel in Spec 1; low R²; tariff window short.
+- Firm IDs end in October of 2022. The firm level results cover 2012-2022, and the tariff analysis has to use product level data.
+- Spec 1 can't separate pricing from costs. A weaker peso also raises the cost of imported inputs, which can push peso prices up.
+Spec 2 addressess this by comparing destinations within the same firm and month.
+- The analysis uses monthly averages because of exchange rates. Exporters may set prices at a contract date which adds noise and may bias $\beta$ toward zero.
+- The tariff window is short, only covering about seven months.
 
 ## Conclusion
+When revisiting the initial puzzle of exports staying flat while the peso lost about 40% of its value, there is a clear answer.
+Colombian exporters protect their peso margins, keeping about 77% of a currency move in their peso prices.
+As a result, foreign buyers' prices barely change, and volume barely moves.
+However, this is not symmetric for appreciation and depreciation.
+Exporters keep the gains when the peso weakens and pass the costs on when it strengthens.
+The 2025 U.S. tariffs show the same behavior as U.S. buyers paid most of it.
+Quality sorting doesn't explain the cross-destination differences, so these differences across destinations reflect pricing to market.
 
-TODO: Exporters protect their peso margins.
+These findings have a clear policy implication.
+A weaker currency is not a strong solution to increasing exports when exporters price this way.
+Instead of making Colombian goods cheaper abroad, the depreciation mostly raised exporters' peso margins.
+Answering these questions required analysis on 6.4 million declarations linked to exchange rates for over 190 countries, processed with a distributed pipeline.
+This level of detail is not something that aggregate trade statistics could provide.
+Future work could examine the currency exporters invoice in, since pricing in U.S. dollars could explain much of this behavior.
 
-## References
-
-TODO
+## References {.unnumbered}
