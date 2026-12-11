@@ -1733,7 +1733,7 @@ Figure&nbsp;3: Pass-through by sector (value-weighted). Commodity-like goods pri
 </div>
 </div>
 </div></div>
-<div class="cell-container"><div class="cell-decorator"><pre>In [25]:</pre></div><div id="cell-fig-sample-size" class="cell" data-execution_count="25">
+<div class="cell-container"><div class="cell-decorator"><pre>In [33]:</pre></div><div id="cell-fig-sample-size" class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb100"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb100-1"><a href="#cb100-1" aria-hidden="true" tabindex="-1"></a>samp <span class="op">=</span> comp.assign(ci_low<span class="op">=</span>comp.beta_statsmodels <span class="op">-</span> <span class="fl">1.96</span> <span class="op">*</span> comp.se_sm_cluster,</span>
 <span id="cb100-2"><a href="#cb100-2" aria-hidden="true" tabindex="-1"></a>                   ci_high<span class="op">=</span>comp.beta_statsmodels <span class="op">+</span> <span class="fl">1.96</span> <span class="op">*</span> comp.se_sm_cluster,</span>
 <span id="cb100-3"><a href="#cb100-3" aria-hidden="true" tabindex="-1"></a>                   beta<span class="op">=</span>comp.beta_statsmodels)[[<span class="st">"beta"</span>, <span class="st">"ci_low"</span>, <span class="st">"ci_high"</span>]]</span>
@@ -1744,10 +1744,10 @@ Figure&nbsp;3: Pass-through by sector (value-weighted). Commodity-like goods pri
 <div id="fig-sample-size" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-sample-size-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca" class="">
-<a href="02_spark_and_analysis_files/figure-html/fig-sample-size-output-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-4" title="Figure&nbsp;4: Random samples of the price changes give noisy estimates; the full 2.26M rows pin β down."><img src="02_spark_and_analysis_files/figure-html/fig-sample-size-output-1.png" class="img-fluid figure-img"></a>
+<a href="02_spark_and_analysis_files/figure-html/fig-sample-size-output-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-4" title="Figure&nbsp;4: Random samples of the price changes give noisy estimates; the full 2.26M rows pin beta down."><img src="02_spark_and_analysis_files/figure-html/fig-sample-size-output-1.png" class="img-fluid figure-img"></a>
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-sample-size-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;4: Random samples of the price changes give noisy estimates; the full 2.26M rows pin β down.
+Figure&nbsp;4: Random samples of the price changes give noisy estimates; the full 2.26M rows pin beta down.
 </figcaption>
 </figure>
 </div>

@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 <meta name="author" content="Matteo Balentine">
-<meta name="dcterms.date" content="2026-12-10">
+<meta name="dcterms.date" content="2026-12-11">
 
 <title>Pricing to Market: How Colombian Exporters Respond to Exchange Rate Movements Across Destination Markets</title>
 <style>
@@ -22,7 +22,27 @@ ul.task-list li input[type="checkbox"] {
   margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
   vertical-align: middle;
 }
-</style>
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+  margin-bottom: 0em;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
 
 
 <script src="https://cdn.jsdelivr.net/npm/jquery@3.5.1/dist/jquery.min.js" integrity="sha384-ZvpUoO/+PpLXR1lu4jmpXWu80pZlYUAfxl5NsBMWOEPSjUn/6Z/hRTt8+pR6L4N2" crossorigin="anonymous"></script><script src="site_libs/clipboard/clipboard.min.js"></script>
@@ -44,16 +64,57 @@ ul.task-list li input[type="checkbox"] {
 
 <script type="application/javascript">define('jquery', [],function() {return window.jQuery;})</script>
 
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
 
 <meta name="citation_title" content="Pricing to Market: How Colombian Exporters Respond to Exchange Rate Movements Across Destination Markets">
-<meta name="citation_abstract" content="Placeholder abstract.
+<meta name="citation_abstract" content="During the span of 2014 to 2016, the Colombian peso lost nearly 40% of its value against the U.S. dollar, but non-commodity export volume stayed flat.
+This analysis uses 6.4 million customs declarations, BIS exchange rates, a Spark pipeline, and pass-through regressions.
+It finds that when the peso moves by 10%, exporters change the peso price by 7.7%.
+However, it is different for appreciations and depreciations.
+When the peso weakens by 10%, exporters raise the peso price by 9.5%.
+On the other hand, when the peso strengthens by 10%, exporters only lower the peso price by 2%.
+U.S. buyers absorbed most of the 2025 U.S. tariff.
+Overall, exporters protect peso margins, and a weaker currency is a weak export tool.
 ">
 <meta name="citation_author" content="Matteo Balentine">
-<meta name="citation_publication_date" content="2026-12-10">
-<meta name="citation_cover_date" content="2026-12-10">
+<meta name="citation_publication_date" content="2026-12-11">
+<meta name="citation_cover_date" content="2026-12-11">
 <meta name="citation_year" content="2026">
-<meta name="citation_online_date" content="2026-12-10">
+<meta name="citation_online_date" content="2026-12-11">
 <meta name="citation_language" content="en">
+<meta name="citation_reference" content="citation_title=Pricing to market when the exchange rate changes;,citation_author=Paul R. Krugman;,citation_editor=Sven W. Arndt;,citation_editor=J. David Richardson;,citation_publication_date=1987;,citation_cover_date=1987;,citation_year=1987;,citation_inbook_title=Real-financial linkages among open economies;">
+<meta name="citation_reference" content="citation_title=Price discrimination by U.S. And German exporters;,citation_author=Michael M. Knetter;,citation_publication_date=1989;,citation_cover_date=1989;,citation_year=1989;,citation_issue=1;,citation_volume=79;,citation_journal_title=American Economic Review;">
+<meta name="citation_reference" content="citation_title=Colombian export customs records, 2012–2025;,citation_author=Departamento Administrativo Nacional de Estadística (DANE);,citation_publication_date=2025;,citation_cover_date=2025;,citation_year=2025;,citation_publisher=Monthly microdata files, provided via the DSAN 6000 course S3 bucket;">
+<meta name="citation_reference" content="citation_title=Bilateral exchange rates (WS_XRU);,citation_author=Bank for International Settlements;,citation_publication_date=2025;,citation_cover_date=2025;,citation_year=2025;,citation_publisher=https://data.bis.org;">
+<meta name="citation_reference" content="citation_title=GDP per capita (current US$), indicator NY.GDP.PCAP.CD;,citation_author=World Bank;,citation_publication_date=2025;,citation_cover_date=2025;,citation_year=2025;,citation_publisher=https://data.worldbank.org/indicator/NY.GDP.PCAP.CD;">
 </head>
 
 <body class="quarto-light">
@@ -87,7 +148,7 @@ ul.task-list li input[type="checkbox"] {
                 <div>
             <div class="quarto-title-meta-heading">Published</div>
             <div class="quarto-title-meta-contents">
-              <p class="date">December 10, 2026</p>
+              <p class="date">December 11, 2026</p>
             </div>
           </div>
           
@@ -101,7 +162,7 @@ ul.task-list li input[type="checkbox"] {
     <div>
       <div class="abstract">
         <div class="block-title">Abstract</div>
-        <p>Placeholder abstract.</p>
+        <p>During the span of 2014 to 2016, the Colombian peso lost nearly 40% of its value against the U.S. dollar, but non-commodity export volume stayed flat. This analysis uses 6.4 million customs declarations, BIS exchange rates, a Spark pipeline, and pass-through regressions. It finds that when the peso moves by 10%, exporters change the peso price by 7.7%. However, it is different for appreciations and depreciations. When the peso weakens by 10%, exporters raise the peso price by 9.5%. On the other hand, when the peso strengthens by 10%, exporters only lower the peso price by 2%. U.S. buyers absorbed most of the 2025 U.S. tariff. Overall, exporters protect peso margins, and a weaker currency is a weak export tool.</p>
       </div>
     </div>
 
@@ -115,6 +176,24 @@ ul.task-list li input[type="checkbox"] {
    
   <ul>
   <li><a href="#introduction" id="toc-introduction" class="nav-link active" data-scroll-target="#introduction"><span class="header-section-number">1</span> Introduction</a></li>
+  <li><a href="#data" id="toc-data" class="nav-link" data-scroll-target="#data"><span class="header-section-number">2</span> Data</a></li>
+  <li><a href="#pipeline-and-scalability" id="toc-pipeline-and-scalability" class="nav-link" data-scroll-target="#pipeline-and-scalability"><span class="header-section-number">3</span> Pipeline and Scalability</a></li>
+  <li><a href="#method" id="toc-method" class="nav-link" data-scroll-target="#method"><span class="header-section-number">4</span> Method</a></li>
+  <li><a href="#results" id="toc-results" class="nav-link" data-scroll-target="#results"><span class="header-section-number">5</span> Results</a>
+  <ul class="collapse">
+  <li><a href="#spec-1-and-2" id="toc-spec-1-and-2" class="nav-link" data-scroll-target="#spec-1-and-2"><span class="header-section-number">5.1</span> Spec 1 and 2</a></li>
+  <li><a href="#asymmetry" id="toc-asymmetry" class="nav-link" data-scroll-target="#asymmetry"><span class="header-section-number">5.2</span> Asymmetry</a></li>
+  <li><a href="#sectors" id="toc-sectors" class="nav-link" data-scroll-target="#sectors"><span class="header-section-number">5.3</span> Sectors</a></li>
+  <li><a href="#robustness" id="toc-robustness" class="nav-link" data-scroll-target="#robustness"><span class="header-section-number">5.4</span> Robustness</a></li>
+  </ul></li>
+  <li><a href="#extensions" id="toc-extensions" class="nav-link" data-scroll-target="#extensions"><span class="header-section-number">6</span> Extensions</a>
+  <ul class="collapse">
+  <li><a href="#quality-sorting" id="toc-quality-sorting" class="nav-link" data-scroll-target="#quality-sorting"><span class="header-section-number">6.1</span> Quality sorting</a></li>
+  <li><a href="#the-2025-u.s.-tariff" id="toc-the-2025-u.s.-tariff" class="nav-link" data-scroll-target="#the-2025-u.s.-tariff"><span class="header-section-number">6.2</span> The 2025 U.S. tariff</a></li>
+  </ul></li>
+  <li><a href="#limitations" id="toc-limitations" class="nav-link" data-scroll-target="#limitations"><span class="header-section-number">7</span> Limitations</a></li>
+  <li><a href="#conclusion" id="toc-conclusion" class="nav-link" data-scroll-target="#conclusion"><span class="header-section-number">8</span> Conclusion</a></li>
+  <li><a href="#references" id="toc-references" class="nav-link" data-scroll-target="#references">References</a></li>
   </ul>
 <div class="quarto-alternate-notebooks"><h2>Notebooks</h2><ul><li><a href="notebooks/01_ingest_eda-preview.html"><i class="bi bi-journal-code"></i>Notebook 1: Ingest and EDA</a></li><li><a href="notebooks/02_spark_and_analysis-preview.html"><i class="bi bi-journal-code"></i>Notebook 2: Spark pipeline and analysis</a></li></ul></div></nav>
 </div>
@@ -129,7 +208,7 @@ ul.task-list li input[type="checkbox"] {
 
 <section id="introduction" class="level2" data-number="1">
 <h2 data-number="1" class="anchored" data-anchor-id="introduction"><span class="header-section-number">1</span> Introduction</h2>
-<p>This is a test paragraph.</p>
+<p>During the span of 2014 to 2016, the Colombian peso lost nearly 40% of its value against the U.S. dollar (<a href="#fig-puzzle" class="quarto-xref">Figure&nbsp;1</a>). Textbook economics predicts that a weaker currency should boost exports because Colombian goods become cheaper for foreign buyers, so foreign buyers would buy more. Instead, they stayed flat for more than five years.</p>
 <div class="quarto-embed-nb-cell">
 <div id="cell-fig-puzzle" class="cell" data-execution_count="14">
 <div class="cell-output cell-output-display">
@@ -146,10 +225,305 @@ Figure&nbsp;1: Non-commodity exports stayed flat for five years after the 2014�
 </div>
 </div>
 </div>
-<p>As <a href="#fig-puzzle" class="quarto-xref">Figure&nbsp;1</a> shows, non-commodity exports stayed flat after the peso collapse.</p>
+<p>What kept export volumes flat through such a large depreciation? Between Colombian exporters and the foreign buyers, who captured the gains and bore the costs of the currency movement? The answer to this question matters beyond Colombia as central banks and governments often use a weaker currency to make exports more competitive, but that only works if exporters actually pass the savings on to foreign buyers.</p>
+<p>This project asks how Colombian exporters respond to exchange rate movements. Following the pricing to market literature <span class="citation" data-cites="krugman1987 knetter1989">(<a href="#ref-krugman1987" role="doc-biblioref">Krugman 1987</a>; <a href="#ref-knetter1989" role="doc-biblioref">Knetter 1989</a>)</span>, I ask two questions. How much of a currency movement shows up in an exporter’s peso price, and does the same firm price the same product differently across destinations whose currencies moved differently? To do this, I use Colombian customs export declarations from 2012 to 2025 (6.4 million records), matched to monthly exchange rates for every destination country. I clean, link, and aggregate the data with a distributed Spark pipeline on AWS and estimate pass-through on 2.3 million month to month price changes.</p>
+<p>The answer is that exporters choose to protect their peso margins rather than cut foreign prices to win more sales. When the buyer’s currency moves 1%, exporters’ peso prices move about 0.77%, meaning that foreign buyers’ prices barely change. This explains why volumes did not respond. The response also differs by direction of the move. When the peso weakens, exporters keep nearly the entire gain, but when it strengthens, they pass most of the cost on to the foreign buyers. The same pattern appears with the 10% U.S. tariff in 2025, which U.S. buyers mostly absorbed.</p>
+</section>
+<section id="data" class="level2" data-number="2">
+<h2 data-number="2" class="anchored" data-anchor-id="data"><span class="header-section-number">2</span> Data</h2>
+<p>This project uses customs data from Colombia’s national statistics agency (DANE) <span class="citation" data-cites="dane_exports">(<a href="#ref-dane_exports" role="doc-biblioref">2025</a>)</span>. This data includes export customs records, and was provided through the course S3 bucket. It features 167 monthly CSV files from January 2012 to December 2025 (December 2024 was missing), and is 919 MB in total. Each row features one export declaration. Some of the key variables used in this project were date, destination country, a 10 digit product code, net weight (kg), FOB values in U.S. dollars and pesos, and the exporting firm’s ID. However, firms’ IDs were only present until October 2022, so all firm level analysis runs through October 2022. The tariff extension, which does not need firm IDs, uses the product-level data through 2025. Combined, the files contain 6.37 million declarations.</p>
+<p>To gather exchange rate information for analysis, I used the Bank for International Settlements <span class="citation" data-cites="bis_xru">(<a href="#ref-bis_xru" role="doc-biblioref">2025</a>)</span> exchange rate data. This provided monthly average exchange rates for 192 countries of the country’s local currency per USD. To calculate the cross rate of pesos per unit of the buyer’s currency, I calculated: <span class="math display">\[
+\text{pesos per unit of buyer's currency} = \frac{\text{pesos per USD}}{\text{buyer's currency per USD}}
+\]</span> Economies that use the U.S. dollar are not in the BIS data, so I assign them 1 dollar per dollar. After these calculations, 99.45% of non-commodity export value matched to a rate. Additionally, I used the World Bank to gather data on the distance from Bogota to each country’s capital and GDP per capita data <span class="citation" data-cites="worldbank_gdp">(<a href="#ref-worldbank_gdp" role="doc-biblioref">World Bank 2025</a>)</span>. This is used in the quality sorting extension of this project.</p>
+<p>In terms of data quality, there were a few issues that I resolved before analysis. First, the data came in three different file formats (comma vs semicolon delimiters, different number formats). There were also 105 corrupted peso values, with some being nearly 10 million times too large. These values were all set to missing. Another issue that I faced was inconsistent country codes. From 2022-2024, about 54,000 declarations used the wrong country code (Venezuela labeled as the U.S. Virgin Islands…). The numeric country code remained correct, so I built a numeric to country reference from 2012-2021, when both codes agreed, and used it to recode 2022-2024. Lastly, Venezuela was excluded from regressions due to their hyperinflation and redenominations.</p>
+<p>I focus my analysis on non-commodity exports. This means that commodities such as oil, coal, and gold were removed from analysis because their prices are set on world markets so Colombian exporters have little control over them. These three commodities accounted for nearly 60% of total export value across the time period, but were under 2% of all declarations (<a href="#fig-commodities" class="quarto-xref">Figure&nbsp;2</a>).</p>
+<div class="quarto-embed-nb-cell">
+<div id="cell-fig-commodities" class="cell" data-execution_count="15">
+<div class="cell-output cell-output-display">
+<div id="fig-commodities" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-commodities-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="index_files/figure-html/notebooks-01_ingest_eda-fig-commodities-output-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-2" title="Figure&nbsp;2: Oil, coal and gold dominate export value but are a tiny share of declarations."><img src="index_files/figure-html/notebooks-01_ingest_eda-fig-commodities-output-1.png" class="img-fluid figure-img"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-commodities-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;2: Oil, coal and gold dominate export value but are a tiny share of declarations.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<p>Products are declared in different units, but every declaration records a net weight, so to keep it consistent I use a unit value of U.S. dollars per net kilogram of a product. There are 32,166 firm x product x destination relationships that appear in 24+ months, capturing 84% of non-commodity value in the years with firm IDs. Additionally, 6,935 firms ship the same product to multiple countries in the same month. The large presence of these relationships is what makes the within-firm comparisons possible.</p>
+</section>
+<section id="pipeline-and-scalability" class="level2" data-number="3">
+<h2 data-number="3" class="anchored" data-anchor-id="pipeline-and-scalability"><span class="header-section-number">3</span> Pipeline and Scalability</h2>
+<p>The raw data are large, messy, and stored in the cloud. So, I built a pipeline to read them once, store them efficiently, and do heavy work in parallel. Each piece can scale if more years or countries are added to the data.</p>
+<p>Raw CSVs sit in S3. Each file is read with Python (boto3 and Polars), standardized across the three formats, and written as one compressed Parquet file per year back to S3. This turned the 919 MB of CSV into 168 MB of Parquet, about 5 times smaller, and it has consistent column types. I chose Parquet because it is columnar, so queries read only the columns they need instead of row to row, it compresses the data, and it’s typed so there’s no re-parsing the number formats every time. The EDA ran as SQL with DuckDB directly on the Parquet files in S3, without downloading them.</p>
+<p>I use a standalone Spark 4.1 cluster on EC2, with one master and two workers (4 cores total). They read from S3 through the <code>s3a</code> connector. Because the workers don’t share my notebook’s Python environment, I wrote small lookup tables to S3 that were read by Spark rather than created in Python.</p>
+<p>The pipeline runs the following process:</p>
+<ol type="1">
+<li>Fix country codes and join each declaration to its monthly cross rate.</li>
+<li>Aggregate 6.37M declarations into a 3.66M row firm x product x destination x month panel. This is written to S3 and partitioned by year.</li>
+<li>Flag outliers with Tukey fences on log unit value within each product-year, using 1.5xIQR and 3xIQR (used as a robustness check).</li>
+<li>Compute month to month changes with a window function. This produces 2.33M price changes.</li>
+<li>Build the quality sorting and tariff tables</li>
+</ol>
+<p>The main regression runs in Spark MLlib on the full 2.26M changes, excluding Venezuela. I used Spark’s exact solver, its iterative L-BFGS solver, and statsmodels on one machine, and they all agree to six decimal places. I randomly sampled 1%, 5%, and 20% of the data, and they give a beta between 0.64 and 0.79, compared with 0.77 on the full data, so using the full data is important (<a href="#fig-sample-size" class="quarto-xref">Figure&nbsp;3</a>). Because of the smaller size of the data, one machine was faster because of Spark’s fixed overhead (<a href="#fig-runtime" class="quarto-xref">Figure&nbsp;4</a>). However, Spark is important to use here because of the pipeline (mentioned above), and it would scale as the data grows, while a single machine would eventually run out of memory. MLlib doesn’t compute clustered standard errors, so after Spark builds the tables, the final estimates with firm clustered standard errors are computed in statsmodels on the price-change table, which is much smaller.</p>
+<div class="quarto-embed-nb-cell">
+<div id="cell-fig-sample-size" class="cell">
+<div class="cell-output cell-output-display">
+<div id="fig-sample-size" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-sample-size-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="index_files/figure-html/notebooks-02_spark_and_analysis-fig-sample-size-output-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-3" title="Figure&nbsp;3: Random samples of the price changes give noisy estimates; the full 2.26M rows pin beta down."><img src="index_files/figure-html/notebooks-02_spark_and_analysis-fig-sample-size-output-1.png" class="img-fluid figure-img"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-sample-size-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;3: Random samples of the price changes give noisy estimates; the full 2.26M rows pin beta down.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<div class="quarto-embed-nb-cell">
+<div id="cell-fig-runtime" class="cell" data-execution_count="26">
+<div class="cell-output cell-output-display">
+<div id="fig-runtime" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-runtime-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="index_files/figure-html/notebooks-02_spark_and_analysis-fig-runtime-output-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-4" title="Figure&nbsp;4: Spark and statsmodels give identical estimates; at 2.3M rows a single machine is still faster because of Spark’s fixed overhead."><img src="index_files/figure-html/notebooks-02_spark_and_analysis-fig-runtime-output-1.png" class="img-fluid figure-img"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-runtime-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;4: Spark and statsmodels give identical estimates; at 2.3M rows a single machine is still faster because of Spark’s fixed overhead.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section id="method" class="level2" data-number="4">
+<h2 data-number="4" class="anchored" data-anchor-id="method"><span class="header-section-number">4</span> Method</h2>
+<p>For each firm, product, and destination, I compare the price in one shipment month with the price in that relationship’s previous shipment month (up to 12 months earlier). I then regress the change in the exporter’s peso price on the change in the exchange rate:</p>
+<p><span class="math display">\[
+\Delta \log p^{COP}_{fpdt} = \alpha + \beta \, \Delta \log e_{dt} + \varepsilon_{fpdt}
+\]</span></p>
+<p><span class="math inline">\(p^{COP}_{fpdt}\)</span> is firm <span class="math inline">\(f\)</span>’s unit value for product <span class="math inline">\(p\)</span> shipped to destination <span class="math inline">\(d\)</span> in month <span class="math inline">\(t\)</span>, converted to pesos, and <span class="math inline">\(e_{dt}\)</span> is the number of pesos per unit of destination <span class="math inline">\(d\)</span>’s currency. Because both variables are in logs, beta measures the percentage change in the peso price for a 1% change in the exchange rate.</p>
+<p>Beta represents how a currency movement is split between the exporter and the buyer. For example, if the buyer’s currency strengthens by 10% against the peso:</p>
+<ul>
+<li>beta = 1 means the exporter raises its peso price by 10%, so the price the buyer pays in its own currency doesn’t change, and the exporter keeps the entire gain.</li>
+<li>beta = 0 means the peso price stays the same, so the buyer’s price falls by 10%, and the buyer gets the entire gain.</li>
+</ul>
+<p>A higher beta means exporters absorb more of the exchange rate change into their margins and less reaches foreign buyers.</p>
+<p>I estimate several specifications.</p>
+<p><strong>Spec 1 (pooled)</strong> has all 2.26M changes, estimated both unweighted and weighted by shipment value . This means that large trade relationships count more. I also use the same regression with the change in log kilograms to estimate volume changes.</p>
+<p><strong>Spec 2 (pricing to market)</strong> compares the same firm x product x month across destinations whose currencies moved differently, by demeaning within firm x product x month. This removes anything common to the firm that month, such as input costs, leaving only destination specific pricing. It uses 1.46M changes from 4,367 firms that ship one product to multiple destinations in a month.</p>
+<p>To compare <strong>asymmetry</strong> between depreciations and appreciations, I ran spec 1 separately for depreciations and appreciations.</p>
+<p>Because one firm’s price changes aren’t independent of each other, I clustered standard errors by firm. Additionally, for robustness checks, I used consecutive months only, the 3xIQR outlier rule, and compared results by sector.</p>
+</section>
+<section id="results" class="level2" data-number="5">
+<h2 data-number="5" class="anchored" data-anchor-id="results"><span class="header-section-number">5</span> Results</h2>
+<p>The following table includes the main estimates of the regressions:</p>
+<div id="tbl-main" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-main-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;1: Pass-through estimates with firm-clustered 95% confidence intervals.
+</figcaption>
+<div aria-describedby="tbl-main-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Specification</th>
+<th><span class="math inline">\(\beta\)</span></th>
+<th>95% CI</th>
+<th>Firms</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Spec 1: price, unweighted</td>
+<td>0.785</td>
+<td>[0.746, 0.824]</td>
+<td>14,082</td>
+</tr>
+<tr class="even">
+<td>Spec 1: price, value-weighted</td>
+<td>0.769</td>
+<td>[0.710, 0.829]</td>
+<td>14,082</td>
+</tr>
+<tr class="odd">
+<td>Spec 1: price, consecutive months</td>
+<td>0.848</td>
+<td>[0.802, 0.895]</td>
+<td></td>
+</tr>
+<tr class="even">
+<td>Spec 1: volume (kg), unweighted</td>
+<td>0.134</td>
+<td>[0.066, 0.203]</td>
+<td>14,082</td>
+</tr>
+<tr class="odd">
+<td>Spec 2: pricing to market, unweighted</td>
+<td>0.451</td>
+<td>[0.384, 0.518]</td>
+<td>4,367</td>
+</tr>
+<tr class="even">
+<td>Spec 2: pricing to market, value-weighted</td>
+<td>0.308</td>
+<td>[0.229, 0.387]</td>
+<td>4,367</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<section id="spec-1-and-2" class="level3" data-number="5.1">
+<h3 data-number="5.1" class="anchored" data-anchor-id="spec-1-and-2"><span class="header-section-number">5.1</span> Spec 1 and 2</h3>
+<p>Spec 1 produces a <span class="math inline">\(\beta\)</span> of 0.77. This means that when the peso moves by 10%, peso prices change by 7.7% to match that move, and the buyer’s price only moves by about 2.3% (<a href="#fig-main" class="quarto-xref">Figure&nbsp;5</a>). For volume, when the exchange rate moves by 10%, then kilos shipped only changes by 1.3%. Because buyers barely saw lower prices, they barely bought more, which answers the puzzle from the introduction.</p>
+<p>For spec 2, pricing to market, <span class="math inline">\(\beta\)</span> is between 0.31-0.45. This indicates that the same firm charges different markets differently depending on how each currency moved. <span class="math inline">\(\beta\)</span> is smaller than spec 1 because part of the pooled response reflects changes common to all of a firm’s destinations, such as input costs, which spec 2 removes. The value weighted <span class="math inline">\(\beta\)</span> being less than the unweighted beta means large relationships adjust less by destination.</p>
+<div class="quarto-embed-nb-cell">
+<div id="cell-fig-main" class="cell" data-execution_count="22">
+<div class="cell-output cell-output-display">
+<div id="fig-main" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-main-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="index_files/figure-html/notebooks-02_spark_and_analysis-fig-main-output-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-5" title="Figure&nbsp;5: Exporters raise peso prices by about 0.77–0.85 for every 1% move in the buyer’s currency; across destinations within the same firm and month, the response is 0.31–0.45."><img src="index_files/figure-html/notebooks-02_spark_and_analysis-fig-main-output-1.png" class="img-fluid figure-img"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-main-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;5: Exporters raise peso prices by about 0.77–0.85 for every 1% move in the buyer’s currency; across destinations within the same firm and month, the response is 0.31–0.45.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section id="asymmetry" class="level3" data-number="5.2">
+<h3 data-number="5.2" class="anchored" data-anchor-id="asymmetry"><span class="header-section-number">5.2</span> Asymmetry</h3>
+<p>For the peso weakening only regression, <span class="math inline">\(\beta\)</span> = 0.95 (95% CI: 0.87-1.03) (<a href="#fig-asymmetry" class="quarto-xref">Figure&nbsp;6</a>). This means that when the peso weakens by 10%, exporters raise their peso price by 9.5%, keeping nearly the entire gain. As a result, buyers see nearly no discount.</p>
+<p>For the peso strengthening only regression, <span class="math inline">\(\beta\)</span> = 0.20 (95% CI: 0.06-0.34) (<a href="#fig-asymmetry" class="quarto-xref">Figure&nbsp;6</a>). This means that when the peso strengthens by 10%, peso prices only fall by 2%, and buyers’ prices rise by about 8%. The confidence intervals between weakening and strengthening don’t overlap, meaning that exporters clearly react differently based on the way that the exchange rate moves. Exporters protect their peso margins in both directions, leaving buyers with the cost when the peso strengthens and with very little discount when the peso weakens.</p>
+<div class="quarto-embed-nb-cell">
+<div id="cell-fig-asymmetry" class="cell" data-execution_count="23">
+<div class="cell-output cell-output-display">
+<div id="fig-asymmetry" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-asymmetry-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="index_files/figure-html/notebooks-02_spark_and_analysis-fig-asymmetry-output-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-6" title="Figure&nbsp;6: Exporters keep the gains and pass on the losses: near-full adjustment when the peso weakens, little when it strengthens."><img src="index_files/figure-html/notebooks-02_spark_and_analysis-fig-asymmetry-output-1.png" class="img-fluid figure-img"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-asymmetry-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;6: Exporters keep the gains and pass on the losses: near-full adjustment when the peso weakens, little when it strengthens.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section id="sectors" class="level3" data-number="5.3">
+<h3 data-number="5.3" class="anchored" data-anchor-id="sectors"><span class="header-section-number">5.3</span> Sectors</h3>
+<p>Most sectors are between 0.65 and 0.86. However, some sectors behave far differently. (<a href="#fig-sectors" class="quarto-xref">Figure&nbsp;7</a>) Machinery and electrical produces a <span class="math inline">\(\beta\)</span> = 1.09, meaning the buyer’s price stays stable. On the other hand, iron and steel have a <span class="math inline">\(\beta\)</span> = 0.40 and palm oil has a <span class="math inline">\(\beta\)</span> = 0.45. These are the two lowest <span class="math inline">\(\beta\)</span> sectors. These are commodity-like goods priced in U.S. dollars on world markets, so their peso prices follow the dollar rather than the buyer’s currency.</p>
+<div class="quarto-embed-nb-cell">
+<div id="cell-fig-sectors" class="cell" data-execution_count="24">
+<div class="cell-output cell-output-display">
+<div id="fig-sectors" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-sectors-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="index_files/figure-html/notebooks-02_spark_and_analysis-fig-sectors-output-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-7" title="Figure&nbsp;7: Pass-through by sector (value-weighted). Commodity-like goods priced in dollars (iron and steel, palm oil) respond least."><img src="index_files/figure-html/notebooks-02_spark_and_analysis-fig-sectors-output-1.png" class="img-fluid figure-img"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-sectors-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;7: Pass-through by sector (value-weighted). Commodity-like goods priced in dollars (iron and steel, palm oil) respond least.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section id="robustness" class="level3" data-number="5.4">
+<h3 data-number="5.4" class="anchored" data-anchor-id="robustness"><span class="header-section-number">5.4</span> Robustness</h3>
+<p>To run robustness checks, I examined pricing changes over consecutive months only and used the 3xIQR outlier rule to compare how results changed. For the consecutive months only regression, <span class="math inline">\(\beta\)</span> was 0.85 which is slightly higher than the 0.77. For the 3xIQR outlier rule, every estimate moves by 0.02 or less. This means that the results don’t depend on the trimming rule or on gaps between shipments.</p>
+</section>
+</section>
+<section id="extensions" class="level2" data-number="6">
+<h2 data-number="6" class="anchored" data-anchor-id="extensions"><span class="header-section-number">6</span> Extensions</h2>
+<p>After these results, I had two more extensions of this project that I wanted to analyze. First, understanding if exporters charge farther or richer destinations more per kilogram for the same product. Second, how did Colombian exporters respond to the U.S. tariff in April of 2025.</p>
+<section id="quality-sorting" class="level3" data-number="6.1">
+<h3 data-number="6.1" class="anchored" data-anchor-id="quality-sorting"><span class="header-section-number">6.1</span> Quality sorting</h3>
+<p>I wanted to assess if exporters charged farther or richer destinations more per kilogram of the same product. To do this, I used firm x product x destination x year data, aggregated to the year to smooth out noise from small shipments. I regressed log unit value on log distance and log GDP per capita. The comparison is always the same firm selling the same product in the same year to different destinations. There were 616,869 observations, 8,537 firms, and I used firm clustered standard errors. For the unweighted regression, distance <span class="math inline">\(\beta\)</span> = 0.002 (95% CI of [-0.014, 0.018]), and income <span class="math inline">\(\beta\)</span> = 0.002 (95% CI of [-0.006, 0.010]). For the value-weighted regression, distance <span class="math inline">\(\beta\)</span> = -0.010 (with a 95% CI of [-0.027, 0.008]), and income <span class="math inline">\(\beta\)</span> = 0.013 (95% CI of [-0.003, 0.028]). Every estimate is about zero, and all the intervals include zero. This means that firms charge the same price per kilogram everywhere, which supports interpreting the spec 2 result as pricing to market rather than as quality differences.</p>
+</section>
+<section id="the-2025-u.s.-tariff" class="level3" data-number="6.2">
+<h3 data-number="6.2" class="anchored" data-anchor-id="the-2025-u.s.-tariff"><span class="header-section-number">6.2</span> The 2025 U.S. tariff</h3>
+<p>The U.S. imposed a 10% tariff on Colombian goods starting April 2025. Agricultural goods were exempted on November 13. Because of this, I end the tariff window in October 2025. To analyze the tariffs, I use product-level data from 2023 to October 2025. For each product and month, I compare the price to the U.S. with the average price of the same product to other destinations, before and after April. I use product fixed effects and standard errors clustered by product. The data features 30,244 product-months and 2,515 products. These are FOB prices, which is the exporter’s price before the tariff. If exporters absorbed the tariff, then their U.S. FOB price would fall by about 10% relative to other markets. If U.S. buyers paid it, then the gap wouldn’t change. The analysis concluded the following:</p>
+<ul>
+<li>U.S. price gap: −3.2% [−6.5%, +0.05%] unweighted, −1.7% [−7.3%, +3.9%] value-weighted</li>
+<li>U.S. volume gap: +4.6% [−2.2%, +11.3%], not significant</li>
+</ul>
+<p>The full absorption benchmark of -10% lies outside both confidence intervals. This means that exporters did not fully absorb the tariff. At most, exporters absorbed about a third of the tariff. U.S. buyers paid most of the tariff, and volume didn’t fall. This is the same margin protecting behavior as with currency moves found earlier.</p>
+<div class="quarto-embed-nb-cell">
+<div id="cell-fig-tariff" class="cell" data-execution_count="32">
+<div class="cell-output cell-output-display">
+<div id="fig-tariff" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-tariff-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="index_files/figure-html/notebooks-02_spark_and_analysis-fig-tariff-output-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-8" title="Figure&nbsp;8: Prices and volumes to the US relative to other markets, same product and month (pre-tariff average = 0). After the 10% US tariff (April 5, 2025), US prices dipped about 3%, far short of the 10% that full absorption would imply, and shipments held up."><img src="index_files/figure-html/notebooks-02_spark_and_analysis-fig-tariff-output-1.png" class="img-fluid figure-img"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-tariff-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;8: Prices and volumes to the US relative to other markets, same product and month (pre-tariff average = 0). After the 10% US tariff (April 5, 2025), US prices dipped about 3%, far short of the 10% that full absorption would imply, and shipments held up.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</div>
+</section>
+</section>
+<section id="limitations" class="level2" data-number="7">
+<h2 data-number="7" class="anchored" data-anchor-id="limitations"><span class="header-section-number">7</span> Limitations</h2>
+<p>There are a few limitations to this research, including:</p>
+<ul>
+<li>Firm IDs end in October of 2022. The firm level results cover 2012-2022, and the tariff analysis has to use product level data.</li>
+<li>Spec 1 can’t separate pricing from costs. A weaker peso also raises the cost of imported inputs, which can push peso prices up. Spec 2 addresess this by comparing destinations within the same firm and month.</li>
+<li>Exchange rates are monthly averages, while exporters may set prices at a contract date which adds noise and may bias <span class="math inline">\(\beta\)</span> toward zero.</li>
+<li>The tariff window is short, only covering about seven months.</li>
+</ul>
+</section>
+<section id="conclusion" class="level2" data-number="8">
+<h2 data-number="8" class="anchored" data-anchor-id="conclusion"><span class="header-section-number">8</span> Conclusion</h2>
+<p>When revisiting the initial puzzle of exports staying flat while the peso lost about 40% of its value, there is a clear answer. Colombian exporters protect their peso margins, keeping about 77% of a currency move in their peso prices. As a result, foreign buyers’ prices barely change, and volume barely moves. However, this is not symmetric for appreciation and depreciation. Exporters keep the gains when the peso weakens and pass the costs on when it strengthens. The 2025 U.S. tariffs show the same behavior as U.S. buyers paid most of it. Quality sorting doesn’t explain the cross-destination differences, so these differences across destinations reflect pricing to market.</p>
+<p>These findings have a clear policy implication. A weaker currency is not a strong solution to increasing exports when exporters price this way. Instead of making Colombian goods cheaper abroad, the depreciation mostly raised exporters’ peso margins. Answering these questions required analysis on 6.4 million declarations linked to exchange rates for over 190 countries, processed with a distributed pipeline. This level of detail is not something that aggregate trade statistics could provide. Future work could examine the currency exporters invoice in, since pricing in U.S. dollars could explain much of this behavior.</p>
+</section>
+<section id="references" class="level2 unnumbered">
+
+
 </section>
 
-</main>
+<div id="quarto-appendix" class="default"><section class="quarto-appendix-contents" role="doc-bibliography" id="quarto-bibliography"><h2 class="anchored quarto-appendix-heading">References</h2><div id="refs" class="references csl-bib-body hanging-indent" data-entry-spacing="0" role="list">
+<div id="ref-bis_xru" class="csl-entry" role="listitem">
+Bank for International Settlements. 2025. <span>“Bilateral Exchange Rates (WS_XRU).”</span> <a href="https://data.bis.org" class="uri">https://data.bis.org</a>.
+</div>
+<div id="ref-dane_exports" class="csl-entry" role="listitem">
+Departamento Administrativo Nacional de Estadística (DANE). 2025. <span>“Colombian Export Customs Records, 2012–2025.”</span> Monthly microdata files, provided via the DSAN 6000 course S3 bucket.
+</div>
+<div id="ref-knetter1989" class="csl-entry" role="listitem">
+Knetter, Michael M. 1989. <span>“Price Discrimination by <span>U.S.</span> And <span>German</span> Exporters.”</span> <em>American Economic Review</em> 79 (1): 198–210.
+</div>
+<div id="ref-krugman1987" class="csl-entry" role="listitem">
+Krugman, Paul R. 1987. <span>“Pricing to Market When the Exchange Rate Changes.”</span> In <em>Real-Financial Linkages Among Open Economies</em>, edited by Sven W. Arndt and J. David Richardson, 49–70. Cambridge, MA: MIT Press.
+</div>
+<div id="ref-worldbank_gdp" class="csl-entry" role="listitem">
+World Bank. 2025. <span>“GDP Per Capita (Current US$), Indicator NY.GDP.PCAP.CD.”</span> <a href="https://data.worldbank.org/indicator/NY.GDP.PCAP.CD" class="uri">https://data.worldbank.org/indicator/NY.GDP.PCAP.CD</a>.
+</div>
+</div></section></div></main>
 <!-- /main column -->
 <script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
